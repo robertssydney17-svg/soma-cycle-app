@@ -1,7 +1,9 @@
-import { Heart, Droplet, ShieldCheck, ShieldHalf, Sparkles } from "lucide-react";
+import { Heart, Droplet, ShieldCheck, ShieldHalf, Sparkles, X, Plus } from "lucide-react";
 import { useState, useRef, useEffect, useMemo } from "react";
 import { useAppStore } from "@/lib/store";
-import { format } from "date-fns";
+import { format, parseISO } from "date-fns";
+import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerDescription, DrawerClose } from "@/components/ui/drawer";
+import { Button } from "@/components/ui/button";
 
 export default function Calendar() {
   const logs = useAppStore(state => state.logs);
@@ -9,6 +11,9 @@ export default function Calendar() {
   const setSelectedLogDate = useAppStore(state => state.setSelectedLogDate);
 
   const [endYear, setEndYear] = useState(new Date().getFullYear() + 5);
+  
+  // State for the Day Summary modal
+  const [selectedDaySummary, setSelectedDaySummary] = useState<string | null>(null);
 
   // Generate a few years of mock data starting from 2026
   const allMonths = useMemo(() => {
@@ -68,8 +73,15 @@ export default function Calendar() {
   };
 
   const handleDayClick = (dateStr: string) => {
-    setSelectedLogDate(dateStr);
-    setIsLogOpen(true);
+    setSelectedDaySummary(dateStr);
+  };
+
+  const handleEditLog = () => {
+    if (selectedDaySummary) {
+      setSelectedLogDate(selectedDaySummary);
+      setSelectedDaySummary(null);
+      setIsLogOpen(true);
+    }
   };
 
   // Scroll to current month on mount
@@ -167,6 +179,102 @@ export default function Calendar() {
           );
         })}
       </div>
+
+      <Drawer open={!!selectedDaySummary} onOpenChange={(open) => !open && setSelectedDaySummary(null)}>
+        <DrawerContent className="bg-background border-t border-border rounded-t-[2rem] p-6 pb-10">
+          <DrawerHeader className="px-0 pt-0 text-left">
+            <div className="flex justify-between items-start">
+              <div>
+                <DrawerTitle className="text-2xl font-serif">
+                  {selectedDaySummary ? format(parseISO(selectedDaySummary), "MMM d, yyyy") : ""}
+                </DrawerTitle>
+                <DrawerDescription className="mt-1">
+                  Cycle Day {selectedDaySummary ? getCycleData(parseISO(selectedDaySummary).getFullYear(), parseISO(selectedDaySummary).getMonth(), parseISO(selectedDaySummary).getDate()).cycleDay : '--'}
+                </DrawerDescription>
+              </div>
+              <DrawerClose asChild>
+                <button className="p-2 bg-muted rounded-full hover:bg-muted/80 transition-colors">
+                  <X className="w-4 h-4" />
+                </button>
+              </DrawerClose>
+            </div>
+          </DrawerHeader>
+
+          <div className="py-6 space-y-6">
+            {selectedDaySummary && logs[selectedDaySummary] ? (
+              <div className="grid grid-cols-2 gap-4">
+                {logs[selectedDaySummary].bleeding && logs[selectedDaySummary].bleeding !== 'none' && (
+                  <div className="bg-destructive/5 p-4 rounded-2xl border border-destructive/20 flex flex-col gap-2">
+                    <div className="flex items-center gap-2 text-destructive">
+                      <Droplet className="w-4 h-4 fill-destructive" />
+                      <span className="text-xs font-bold uppercase tracking-wider">Bleeding</span>
+                    </div>
+                    <span className="font-serif capitalize text-lg text-foreground">{logs[selectedDaySummary].bleeding}</span>
+                  </div>
+                )}
+                
+                {logs[selectedDaySummary].temperature && (
+                  <div className="bg-primary/5 p-4 rounded-2xl border border-primary/20 flex flex-col gap-2">
+                    <div className="text-primary text-xs font-bold uppercase tracking-wider">Temp</div>
+                    <span className="font-serif text-lg text-foreground">{logs[selectedDaySummary].temperature}°C</span>
+                  </div>
+                )}
+
+                {logs[selectedDaySummary].cervicalMucus && (
+                  <div className="bg-primary/5 p-4 rounded-2xl border border-primary/20 flex flex-col gap-2">
+                    <div className="text-primary text-xs font-bold uppercase tracking-wider">Mucus</div>
+                    <span className="font-serif capitalize text-lg text-foreground">{logs[selectedDaySummary].cervicalMucus}</span>
+                  </div>
+                )}
+
+                {logs[selectedDaySummary].sex && logs[selectedDaySummary].sex !== 'none' && (
+                  <div className="bg-secondary/10 p-4 rounded-2xl border border-secondary/20 flex flex-col gap-2">
+                    <div className="text-foreground/70 text-xs font-bold uppercase tracking-wider">Sex</div>
+                    <span className="font-serif capitalize text-lg text-foreground">{logs[selectedDaySummary].sex}</span>
+                  </div>
+                )}
+
+                {logs[selectedDaySummary].symptoms && logs[selectedDaySummary].symptoms.length > 0 && (
+                  <div className="col-span-2 bg-card p-4 rounded-2xl border border-border flex flex-col gap-2">
+                    <div className="text-muted-foreground text-xs font-bold uppercase tracking-wider">Symptoms</div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {logs[selectedDaySummary].symptoms.map((s: string) => (
+                        <span key={s} className="bg-primary/10 text-primary text-xs px-2.5 py-1 rounded-full">{s}</span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                
+                {logs[selectedDaySummary].mood && logs[selectedDaySummary].mood.length > 0 && (
+                  <div className="col-span-2 bg-card p-4 rounded-2xl border border-border flex flex-col gap-2">
+                    <div className="text-muted-foreground text-xs font-bold uppercase tracking-wider">Mood</div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {logs[selectedDaySummary].mood.map((m: string) => (
+                        <span key={m} className="bg-secondary/20 text-secondary-foreground text-xs px-2.5 py-1 rounded-full">{m}</span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="text-center py-8 text-muted-foreground bg-muted/30 rounded-3xl border border-dashed border-border">
+                <p>No data logged for this day yet.</p>
+              </div>
+            )}
+          </div>
+
+          <Button 
+            className="w-full rounded-2xl py-6 text-lg font-medium shadow-md gap-2" 
+            onClick={handleEditLog}
+          >
+            {selectedDaySummary && logs[selectedDaySummary] ? (
+              <>Edit Daily Log</>
+            ) : (
+              <><Plus className="w-5 h-5" /> Add Log</>
+            )}
+          </Button>
+        </DrawerContent>
+      </Drawer>
     </div>
   );
 }
