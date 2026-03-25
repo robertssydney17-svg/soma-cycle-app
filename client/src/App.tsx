@@ -9,6 +9,7 @@ import Today from "@/pages/today";
 import Calendar from "@/pages/calendar";
 import Charts from "@/pages/charts";
 import Learn from "@/pages/learn";
+import Account from "@/pages/account";
 
 function Router() {
   return (
@@ -18,6 +19,7 @@ function Router() {
         <Route path="/calendar" component={Calendar} />
         <Route path="/charts" component={Charts} />
         <Route path="/learn" component={Learn} />
+        <Route path="/account" component={Account} />
         <Route component={NotFound} />
       </Switch>
     </MainLayout>
