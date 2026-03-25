@@ -131,8 +131,8 @@ export function determineFertilityInsights(previousDays: DailyLog[], todayStr: s
       supportTip = "Great time for new ideas, movement, and fresh foods.";
       break;
     case "Ovulatory":
-      shortDescription = "You may be in your fertile window.";
-      supportTip = "Lean into connection, creativity and openness. Nourish yourself with light and hydrating foods.";
+      shortDescription = "You may be in your fertile window with peak energy and openness.";
+      supportTip = "Lean into connection, creativity, and light, hydrating foods.";
       break;
     case "Luteal":
       shortDescription = "Ovulation likely occurred and your body is shifting inward.";
