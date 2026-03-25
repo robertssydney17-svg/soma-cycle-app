@@ -146,7 +146,7 @@ export function determineFertilityInsights(previousDays: DailyLog[], todayStr: s
   const painTrigger = todayLog.symptoms.includes("ovulationPain");
 
   if (hasFertileMucusRecent || cervixTrigger || painTrigger) {
-    ovulationTestSuggestion = "You may be approaching or around ovulation. This could be a good time to take an ovulation test if you're tracking.";
+    ovulationTestSuggestion = "This could be a good time to take an ovulation test if you're tracking.";
   }
 
   // 4. Pregnancy Test Suggestion
