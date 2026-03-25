@@ -181,43 +181,8 @@ export default function Charts() {
         <div>
           <h1 className="text-3xl font-serif flex items-center gap-3">
             Charts 
-            <Sheet open={isOverlayMenuOpen} onOpenChange={setIsOverlayMenuOpen}>
-              <SheetTrigger asChild>
-                <button 
-                  className={`p-1.5 rounded-full transition-colors flex items-center gap-1.5 text-xs font-medium px-3 shadow-sm border
-                    ${showComparison || selectedCycles.length > 0 ? 'bg-primary text-primary-foreground border-primary' : 'bg-card text-muted-foreground border-border hover:bg-muted'}`}
-                  onClick={() => setShowComparison(true)}
-                >
-                  <History className="w-3.5 h-3.5" /> 
-                  Compare
-                </button>
-              </SheetTrigger>
-              <SheetContent side="bottom" className="h-[40vh] rounded-t-[2rem]">
-                <SheetHeader className="mb-6">
-                  <SheetTitle className="font-serif">Overlay Previous Cycles</SheetTitle>
-                  <SheetDescription>Select up to 4 previous cycles to compare temperature trends.</SheetDescription>
-                </SheetHeader>
-                <div className="space-y-3">
-                  {[
-                    { num: 3, label: "Cycle 3 (Feb - Mar)" },
-                    { num: 2, label: "Cycle 2 (Jan - Feb)" },
-                    { num: 1, label: "Cycle 1 (Dec - Jan)" }
-                  ].map(c => (
-                    <button 
-                      key={c.num}
-                      onClick={() => toggleCycle(c.num)}
-                      className={`w-full flex items-center justify-between p-4 rounded-2xl border transition-all ${
-                        selectedCycles.includes(c.num) ? 'border-primary bg-primary/5' : 'border-border bg-card hover:bg-muted'
-                      }`}
-                    >
-                      <span className="font-medium">{c.label}</span>
-                      {selectedCycles.includes(c.num) && <Check className="w-5 h-5 text-primary" />}
-                    </button>
-                  ))}
-                </div>
-              </SheetContent>
-            </Sheet>
           </h1>
+          {showComparison && <p className="text-xs text-primary font-medium mt-1">Overlaying Cycle 3</p>}
         </div>
         <div className="text-right">
           <h2 className="text-sm font-semibold text-primary uppercase tracking-widest mb-0.5">Cycle 4</h2>
@@ -328,7 +293,7 @@ export default function Charts() {
       <div className="mt-2 pt-4 border-t border-border/50 flex flex-col gap-3 pb-4 px-4 bg-card/50 rounded-t-3xl mx-2 shadow-sm">
          <div className="flex flex-wrap gap-x-3 gap-y-2 text-[8px] font-semibold text-muted-foreground uppercase tracking-wider justify-center">
             <div className="flex items-center gap-1"><div className="w-2 h-2 rounded-sm bg-destructive/20 border border-destructive/30" /> Period</div>
-            <div className="flex items-center gap-1"><div className="w-2 h-2 rounded-sm bg-primary/20 border border-primary/30" /> Fertile Window</div>
+            <div className="flex items-center gap-1"><div className="w-2 h-2 rounded-sm bg-primary/20 border border-primary/30" /> Estimated Fertile Window</div>
          </div>
 
          <div className="grid grid-cols-1 gap-4 text-[8px] font-semibold text-muted-foreground uppercase tracking-wider mt-2">
@@ -380,7 +345,7 @@ export default function Charts() {
       {/* Mini Charts / History List */}
       <div className="px-4 py-6 space-y-4">
         <h3 className="text-sm font-serif text-muted-foreground uppercase tracking-widest flex justify-between items-center">
-          Previous Cycles
+          Compare Previous Cycles
           <span className="text-xs font-sans normal-case text-muted-foreground/60">{selectedCycles.length} overlaying</span>
         </h3>
         
@@ -407,7 +372,6 @@ export default function Charts() {
                 <div className={`w-5 h-5 rounded-full border flex items-center justify-center ${cycle.checked ? 'bg-primary border-primary text-primary-foreground' : 'border-border bg-transparent'}`}>
                   {cycle.checked && <Check className="w-3 h-3" />}
                 </div>
-                <Maximize2 className="w-4 h-4 text-muted-foreground/50" />
               </div>
             </div>
           ))}
