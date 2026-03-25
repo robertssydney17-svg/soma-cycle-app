@@ -143,7 +143,7 @@ export function determineFertilityInsights(previousDays: DailyLog[], todayStr: s
   // 2. Approaching Period Suggestion
   let approachingPeriodSuggestion: string | null = null;
   
-  if (phase !== "Menstrual" && phase !== "Luteal") {
+  if (phase === "Luteal") {
     let lastFertileMucusDate: string | null = null;
     const allFertileMucusDays = sortedDays.filter(log => log.cervicalMucus === "wet" || log.cervicalMucus === "eggwhite");
     if (allFertileMucusDays.length > 0) {
