@@ -5,7 +5,7 @@ export type CervicalMucus = "dry" | "creamy" | "wet" | "eggwhite";
 export type CervicalHeight = "low" | "medium" | "high";
 export type CervicalSoftness = "firm" | "soft";
 export type CervicalOpenness = "closed" | "open";
-export type Sex = "none" | "protected" | "unprotected" | "withdrawal";
+export type Sex = "none" | "protected" | "unprotected" | "withdrawal" | "other";
 
 export interface CervicalPosition {
   height: CervicalHeight;

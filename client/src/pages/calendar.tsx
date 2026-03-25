@@ -1,4 +1,4 @@
-import { Heart, Droplet } from "lucide-react";
+import { Heart, Droplet, ShieldCheck, Sparkles } from "lucide-react";
 import { useState, useRef, useEffect, useMemo } from "react";
 import { useAppStore } from "@/lib/store";
 import { format } from "date-fns";
@@ -62,8 +62,9 @@ export default function Calendar() {
     const isFertile = cycleDay >= 12 && cycleDay <= 16; // Still mocked prediction
     const isOvulation = cycleDay === 15; // Still mocked prediction
     const hadSex = log?.sex && log.sex !== "none" ? true : false;
+    const sexType = log?.sex;
 
-    return { cycleDay, isBleeding, isFertile, isOvulation, hadSex, dateStr };
+    return { cycleDay, isBleeding, isFertile, isOvulation, hadSex, sexType, dateStr };
   };
 
   const handleDayClick = (dateStr: string) => {
@@ -132,7 +133,7 @@ export default function Calendar() {
                 {/* Days of month */}
                 {Array.from({ length: month.daysInMonth }).map((_, i) => {
                   const day = i + 1;
-                  const { cycleDay, isBleeding, isFertile, isOvulation, hadSex, dateStr } = getCycleData(month.year, month.monthIndex, day);
+                  const { cycleDay, isBleeding, isFertile, isOvulation, hadSex, sexType, dateStr } = getCycleData(month.year, month.monthIndex, day);
                   const isToday = dateStr === format(now, "yyyy-MM-dd");
 
                   return (
@@ -150,7 +151,13 @@ export default function Calendar() {
                       
                       <div className="flex gap-0.5 mt-auto pb-1">
                         {isBleeding && <Droplet className="w-2.5 h-2.5 text-destructive fill-destructive" />}
-                        {hadSex && <Heart className="w-2.5 h-2.5 text-secondary-foreground fill-secondary-foreground" />}
+                        {hadSex && (
+                          sexType === 'unprotected' ? <Heart className="w-2.5 h-2.5 text-destructive fill-destructive" /> :
+                          sexType === 'withdrawal' ? <Heart className="w-2.5 h-2.5 text-secondary-foreground fill-secondary-foreground" /> :
+                          sexType === 'protected' ? <ShieldCheck className="w-2.5 h-2.5 text-foreground/70" /> :
+                          sexType === 'other' ? <Sparkles className="w-2.5 h-2.5 text-accent" /> :
+                          <Heart className="w-2.5 h-2.5 text-secondary-foreground fill-secondary-foreground" />
+                        )}
                       </div>
                     </div>
                   );

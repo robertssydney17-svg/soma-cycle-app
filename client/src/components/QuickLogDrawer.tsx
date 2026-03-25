@@ -1,6 +1,6 @@
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerDescription } from "@/components/ui/drawer";
 import { Button } from "@/components/ui/button";
-import { Droplet, Thermometer, Sun, Target, Heart, BedDouble, Pill, Frown, Coffee, Dumbbell, Smile, ShieldCheck, Activity, Waves, Droplets } from "lucide-react";
+import { Droplet, Thermometer, Sun, Target, Heart, BedDouble, Pill, Frown, Coffee, Dumbbell, Smile, ShieldCheck, Sparkles, Waves, Droplets } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useAppStore } from "@/lib/store";
 import { format, parseISO } from "date-fns";
@@ -326,9 +326,14 @@ export default function QuickLogDrawer() {
                           <ShieldCheck className="w-4 h-4" />
                           <span className="text-sm font-medium">Protected</span>
                         </button>
-                        <button className="flex items-center justify-center p-3 rounded-2xl border border-border bg-card hover:border-secondary hover:bg-secondary/10 transition-colors gap-2">
-                          <Activity className="w-4 h-4" />
-                          <span className="text-sm font-medium">Other</span>
+                        <button 
+                          onClick={() => updateField('sex', formData?.sex === 'other' ? 'none' : 'other')}
+                          className={`flex items-center justify-center p-3 rounded-2xl border transition-colors gap-2
+                             ${formData?.sex === 'other' ? 'border-accent bg-accent/10 text-accent' : 'border-border bg-card hover:border-accent/50'}
+                          `}
+                        >
+                          <Sparkles className="w-4 h-4" />
+                          <span className="text-sm font-medium text-foreground">Other</span>
                         </button>
                       </div>
                     </div>
