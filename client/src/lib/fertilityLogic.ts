@@ -55,50 +55,67 @@ export function determineFertilityInsights(previousDays: DailyLog[], todayStr: s
     sex: "none" as Sex
   };
 
-  const last3Days = getRecentDays(3);
-  
   // 1. Determine Cycle Phase
   let phase: Phase = "Follicular";
   let confidence: Confidence = "low";
 
-  const hasFertileMucusRecent = last3Days.some(log => log.cervicalMucus === "wet" || log.cervicalMucus === "eggwhite");
-  
-  let tempShiftConfirmed = false;
-  let estimatedOvulationDate: string | null = null;
-  
-  if (sortedDays.length >= 9) {
-    const tempsToCompare = last3Days.map(d => d.temperature).filter((t): t is number => t !== undefined);
-    const prev6Temps = sortedDays.filter(log => {
-        if (!last3Days[0]) return false;
-        const diff = differenceInDays(parseISO(last3Days[0].date), parseISO(log.date));
-        return diff > 0 && diff <= 6;
-    }).map(d => d.temperature).filter((t): t is number => t !== undefined);
+  if (todayLog.bleeding !== "none") {
+    phase = "Menstrual";
+    confidence = "high";
+  } else {
+    // Check Luteal: today + yesterday + 2 days ago all higher than previous 6-day high
+    const tempToday = todayLog.temperature;
+    const tempMinus1 = sortedDays.find(log => differenceInDays(todayDate, parseISO(log.date)) === 1)?.temperature;
+    const tempMinus2 = sortedDays.find(log => differenceInDays(todayDate, parseISO(log.date)) === 2)?.temperature;
 
-    if (tempsToCompare.length >= 3 && prev6Temps.length > 0) {
-      const highestPrev = Math.max(...prev6Temps);
-      if (tempsToCompare.every(t => t > highestPrev)) {
-        tempShiftConfirmed = true;
+    let isLuteal = false;
+    if (tempToday !== undefined && tempMinus1 !== undefined && tempMinus2 !== undefined) {
+      const prev6Temps = sortedDays
+        .filter(log => {
+          const diff = differenceInDays(todayDate, parseISO(log.date));
+          return diff >= 3 && diff <= 8;
+        })
+        .map(log => log.temperature)
+        .filter((t): t is number => t !== undefined);
+        
+      if (prev6Temps.length > 0) {
+        const prev6High = Math.max(...prev6Temps);
+        if (tempToday > prev6High && tempMinus1 > prev6High && tempMinus2 > prev6High) {
+          isLuteal = true;
+        }
+      }
+    }
+
+    if (isLuteal) {
+      phase = "Luteal";
+      confidence = "high";
+    } else {
+      // Check Ovulatory: Fertile mucus today or in the last 3 days, OR ovulation pain today
+      const fertileMucusLogs = sortedDays.filter(log => {
+        const diff = differenceInDays(todayDate, parseISO(log.date));
+        return diff >= 0 && diff <= 3 && (log.cervicalMucus === "wet" || log.cervicalMucus === "eggwhite");
+      });
+      const hasFertileMucus = fertileMucusLogs.length > 0;
+      const hasOvulationPain = todayLog.symptoms?.includes("ovulationPain") || false;
+
+      if (hasFertileMucus || hasOvulationPain) {
+        phase = "Ovulatory";
+        confidence = "medium";
+      } else {
+        phase = "Follicular";
+        confidence = "medium";
       }
     }
   }
 
+  // Keep these for suggestions logic below
+  const last3Days = getRecentDays(3);
+  const hasFertileMucusRecent = last3Days.some(log => log.cervicalMucus === "wet" || log.cervicalMucus === "eggwhite");
+  
   const fertileMucusDays = sortedDays.filter(log => log.cervicalMucus === "wet" || log.cervicalMucus === "eggwhite");
+  let estimatedOvulationDate: string | null = null;
   if (fertileMucusDays.length > 0) {
     estimatedOvulationDate = fertileMucusDays[fertileMucusDays.length - 1].date;
-  }
-
-  if (todayLog.bleeding !== "none") {
-    phase = "Menstrual";
-    confidence = "high";
-  } else if (tempShiftConfirmed) {
-    phase = "Luteal";
-    confidence = "high";
-  } else if (hasFertileMucusRecent) {
-    phase = "Ovulatory";
-    confidence = "medium";
-  } else {
-    phase = "Follicular";
-    confidence = "medium";
   }
 
   let shortDescription = "";
