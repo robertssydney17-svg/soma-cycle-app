@@ -1,9 +1,9 @@
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerDescription } from "@/components/ui/drawer";
 import { Button } from "@/components/ui/button";
-import { Droplet, Thermometer, Sun, Target, Heart, BedDouble, Pill, Frown, Coffee, Dumbbell, Smile, ShieldCheck, ShieldHalf, Sparkles, Waves, Droplets } from "lucide-react";
+import { Droplet, Thermometer, Sun, Target, Heart, BedDouble, Pill, Frown, Coffee, Dumbbell, Smile, ShieldCheck, ShieldHalf, Sparkles, Waves, Droplets, ChevronLeft, ChevronRight } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useAppStore } from "@/lib/store";
-import { format, parseISO } from "date-fns";
+import { format, parseISO, subDays, addDays } from "date-fns";
 import { CervicalMucus } from "@/lib/fertilityLogic";
 import { MucusStretchIcon } from "@/components/Icons";
 
@@ -17,34 +17,42 @@ export default function QuickLogDrawer() {
   const setLog = useAppStore(state => state.setLog);
   const focusedSection = useAppStore(state => state.focusedLogSection);
 
-  // Local state for the form, initialized from store when opened
-  const [formData, setFormData] = useState(logs[selectedLogDate]);
+  // Local state to keep track of all edits before saving
+  const [localLogs, setLocalLogs] = useState<Record<string, DailyLog>>({});
 
   useEffect(() => {
     if (open) {
-      setFormData(logs[selectedLogDate] || { 
-        date: selectedLogDate, 
-        bleeding: "none", 
-        cervicalMucus: null, 
-        symptoms: [], 
-        mood: [],
-        habits: [],
-        sex: "none" 
-      });
+      setLocalLogs(logs);
       // Ensure we are on core tab if a specific core section is focused
       if (focusedSection !== 'all') {
         setActiveTab('core');
       }
     }
-  }, [open, selectedLogDate, logs, focusedSection]);
+  }, [open, focusedSection]);
+
+  const formData = localLogs[selectedLogDate] || { 
+    date: selectedLogDate, 
+    bleeding: "none", 
+    cervicalMucus: null, 
+    symptoms: [], 
+    mood: [],
+    habits: [],
+    sex: "none" 
+  };
 
   const handleSave = () => {
-    setLog(selectedLogDate, formData);
+    // Save all modified logs to the store
+    Object.keys(localLogs).forEach(date => {
+      setLog(date, localLogs[date]);
+    });
     onOpenChange(false);
   };
 
   const updateField = (field: string, value: any) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
+    setLocalLogs(prev => ({ 
+      ...prev, 
+      [selectedLogDate]: { ...formData, [field]: value } 
+    }));
   };
 
   const toggleArrayItem = (field: 'symptoms' | 'mood' | 'habits', item: string) => {
@@ -56,20 +64,46 @@ export default function QuickLogDrawer() {
     }
   };
 
+  const handlePrevDay = () => {
+    const prev = format(subDays(parseISO(selectedLogDate), 1), "yyyy-MM-dd");
+    useAppStore.getState().setSelectedLogDate(prev);
+  };
+
+  const handleNextDay = () => {
+    const next = format(addDays(parseISO(selectedLogDate), 1), "yyyy-MM-dd");
+    useAppStore.getState().setSelectedLogDate(next);
+  };
+
   const formattedDate = selectedLogDate ? format(parseISO(selectedLogDate), "MMM d, yyyy") : "";
 
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent className="h-[92vh] bg-background border-t border-border rounded-t-[2rem] flex flex-col">
         <DrawerHeader className="text-center pb-0 shrink-0">
-          <DrawerTitle className="text-2xl font-serif text-foreground">
-            {focusedSection === 'bleeding' ? 'Period' : 
-             focusedSection === 'temp' ? 'Basal Body Temp' : 
-             focusedSection === 'mucus' ? 'Cervical Mucus' : 
-             focusedSection === 'feel' ? 'Vaginal Feel' : 
-             focusedSection === 'cervix' ? 'Cervix' : 'Quick Log'}
-          </DrawerTitle>
-          <DrawerDescription>Logging for {formattedDate}</DrawerDescription>
+          <div className="flex justify-between items-center mb-2 px-2">
+            <button 
+              onClick={handlePrevDay}
+              className="p-2 bg-muted rounded-full hover:bg-muted/80 transition-colors"
+            >
+              <ChevronLeft className="w-5 h-5 text-foreground" />
+            </button>
+            <div className="text-center">
+              <DrawerTitle className="text-2xl font-serif text-foreground">
+                {focusedSection === 'bleeding' ? 'Period' : 
+                 focusedSection === 'temp' ? 'Basal Body Temp' : 
+                 focusedSection === 'mucus' ? 'Cervical Mucus' : 
+                 focusedSection === 'feel' ? 'Vaginal Feel' : 
+                 focusedSection === 'cervix' ? 'Cervix' : 'Quick Log'}
+              </DrawerTitle>
+              <DrawerDescription>Logging for {formattedDate}</DrawerDescription>
+            </div>
+            <button 
+              onClick={handleNextDay}
+              className="p-2 bg-muted rounded-full hover:bg-muted/80 transition-colors"
+            >
+              <ChevronRight className="w-5 h-5 text-foreground" />
+            </button>
+          </div>
           
           {focusedSection === 'all' && (
             <div className="flex bg-muted p-1 rounded-full mt-4 max-w-xs mx-auto">
