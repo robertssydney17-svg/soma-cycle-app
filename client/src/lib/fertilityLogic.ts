@@ -22,6 +22,7 @@ export interface DailyLog {
   cervicalPosition?: CervicalPosition;
   sensation?: string;
   symptoms: string[];
+  tags?: string[];
   mood: string[];
   habits: string[];
   sex: Sex;

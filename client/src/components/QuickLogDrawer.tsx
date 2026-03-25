@@ -8,8 +8,6 @@ import { CervicalMucus, SexOption } from "@/lib/fertilityLogic";
 import { MucusStretchIcon } from "@/components/Icons";
 
 export default function QuickLogDrawer() {
-  const [activeTab, setActiveTab] = useState<'core' | 'optional'>('core');
-  
   const open = useAppStore(state => state.isLogOpen);
   const onOpenChange = useAppStore(state => state.setIsLogOpen);
   const selectedLogDate = useAppStore(state => state.selectedLogDate);
@@ -23,16 +21,11 @@ export default function QuickLogDrawer() {
     bleeding: "none", 
     cervicalMucus: null, 
     symptoms: [], 
+    tags: [],
     mood: [],
     habits: [],
     sex: "none" 
   };
-
-  useEffect(() => {
-    if (open && focusedSection !== 'all') {
-      setActiveTab('core');
-    }
-  }, [open, focusedSection]);
 
   const handleSave = () => {
     onOpenChange(false);
@@ -42,7 +35,7 @@ export default function QuickLogDrawer() {
     setLog(selectedLogDate, { [field]: value });
   };
 
-  const toggleArrayItem = (field: 'symptoms' | 'mood' | 'habits', item: string) => {
+  const toggleArrayItem = (field: 'symptoms' | 'mood' | 'habits' | 'tags', item: string) => {
     const currentList = formData?.[field] || [];
     if (currentList.includes(item)) {
       updateField(field, currentList.filter((i: string) => i !== item));
@@ -196,28 +189,10 @@ export default function QuickLogDrawer() {
             </button>
           </div>
           
-          {focusedSection === 'all' && (
-            <div className="flex bg-muted p-1 rounded-full mt-4 max-w-xs mx-auto">
-              <button 
-                className={`flex-1 text-xs font-medium py-2 rounded-full transition-all ${activeTab === 'core' ? 'bg-background shadow-sm text-foreground' : 'text-muted-foreground'}`}
-                onClick={() => setActiveTab('core')}
-              >
-                Core Signs
-              </button>
-              <button 
-                className={`flex-1 text-xs font-medium py-2 rounded-full transition-all ${activeTab === 'optional' ? 'bg-background shadow-sm text-foreground' : 'text-muted-foreground'}`}
-                onClick={() => setActiveTab('optional')}
-              >
-                More Details
-              </button>
-            </div>
-          )}
         </DrawerHeader>
         
-        <div className="p-4 space-y-8 overflow-y-auto hide-scrollbar pb-32 flex-1 mt-4">
+        <div className="p-4 space-y-8 overflow-y-auto hide-scrollbar pb-32 flex-1 mt-2">
           
-          {activeTab === 'core' ? (
-            <>
               {/* Period / Bleeding */}
               {(focusedSection === 'all' || focusedSection === 'bleeding') && (
                 <section className="space-y-3">
@@ -248,6 +223,25 @@ export default function QuickLogDrawer() {
                       )
                     })}
                   </div>
+                  
+                  {focusedSection === 'all' && (
+                    <div className="flex flex-wrap gap-1.5 pt-2">
+                      {['Cramps', 'Back Pain', 'Breast Tenderness', 'Nausea', 'Headache', 'Bloating', 'Cravings', 'Ovulation Pain'].map(s => {
+                        const isSelected = formData?.symptoms?.includes(s);
+                        return (
+                          <button 
+                            key={s} 
+                            onClick={() => toggleArrayItem('symptoms', s)}
+                            className={`px-3 py-1 rounded-full border text-[10px] font-medium transition-colors
+                              ${isSelected ? 'bg-primary/10 border-primary text-primary' : 'border-border bg-card hover:border-primary/50 text-foreground'}
+                            `}
+                          >
+                            {s}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
                 </section>
               )}
 
@@ -310,6 +304,27 @@ export default function QuickLogDrawer() {
                     </div>
                     <span className="text-xl text-muted-foreground font-medium shrink-0">°C</span>
                   </div>
+                  
+                  {focusedSection === 'all' && (
+                    <div className="flex flex-wrap gap-2 pt-2">
+                      {['Poor Sleep', 'Sick', 'Hungover'].map(tag => {
+                        const isSelected = formData?.tags?.includes(tag);
+                        const icons: any = { 'Poor Sleep': BedDouble, 'Sick': Pill, 'Hungover': Frown };
+                        const Icon = icons[tag];
+                        return (
+                          <button 
+                            key={tag}
+                            onClick={() => toggleArrayItem('tags' as any, tag)}
+                            className={`flex items-center gap-2 px-4 py-2 rounded-full border text-xs font-medium transition-colors
+                              ${isSelected ? 'bg-primary/10 border-primary text-primary' : 'border-border bg-card hover:bg-muted text-foreground'}
+                            `}
+                          >
+                            <Icon className="w-3.5 h-3.5" /> {tag}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
                 </section>
               )}
 
@@ -444,25 +459,10 @@ export default function QuickLogDrawer() {
                 </section>
               )}
 
-              {/* Tags & Sex (Only show in 'all' view) */}
+              {/* Intimacy & Sex (Only show in 'all' view) */}
               {focusedSection === 'all' && (
                 <>
-                  <section className="space-y-3">
-                    <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-widest px-1">Tags</h3>
-                    <div className="flex flex-wrap gap-2">
-                      <button className="flex items-center gap-2 px-4 py-2 rounded-full border border-border bg-card text-xs font-medium hover:bg-muted transition-colors">
-                        <BedDouble className="w-3.5 h-3.5" /> Poor Sleep
-                      </button>
-                      <button className="flex items-center gap-2 px-4 py-2 rounded-full border border-border bg-card text-xs font-medium hover:bg-muted transition-colors">
-                        <Pill className="w-3.5 h-3.5" /> Sick
-                      </button>
-                      <button className="flex items-center gap-2 px-4 py-2 rounded-full border border-border bg-card text-xs font-medium hover:bg-muted transition-colors">
-                        <Frown className="w-3.5 h-3.5" /> Hungover
-                      </button>
-                    </div>
-                  </section>
-
-                  <section className="space-y-3 pt-4 border-t border-border">
+                  <section className="space-y-3 pt-2">
                     <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-widest px-1 flex items-center gap-2">
                       <Heart className="w-4 h-4 text-secondary-foreground" /> Intimacy & Sex
                     </h3>
@@ -513,35 +513,10 @@ export default function QuickLogDrawer() {
                       </div>
                     </div>
                   </section>
-                </>
-              )}
-            </>
-          ) : (
-            <>
-              {/* Optional Trackers (Symptoms, Emotions, Habits) */}
-              <section className="space-y-4">
-                <div>
-                  <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-widest px-1 mb-3">Symptoms</h3>
-                  <div className="flex flex-wrap gap-2">
-                    {['Cramps', 'Back Pain', 'Breast Tenderness', 'Nausea', 'Headache', 'Bloating', 'Cravings', 'Ovulation Pain'].map(s => {
-                      const isSelected = formData?.symptoms?.includes(s);
-                      return (
-                        <button 
-                          key={s} 
-                          onClick={() => toggleArrayItem('symptoms', s)}
-                          className={`px-4 py-2 rounded-full border text-xs font-medium transition-colors
-                            ${isSelected ? 'bg-primary/10 border-primary text-primary' : 'border-border bg-card hover:border-primary/50 text-foreground'}
-                          `}
-                        >
-                          {s}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <div>
-                  <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-widest px-1 mb-3 mt-6">Mood & Energy</h3>
+                  
+                  <section className="space-y-4 pt-4 border-t border-border">
+                    <div>
+                      <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-widest px-1 mb-3 mt-2">Mood & Energy</h3>
                   <div className="flex flex-wrap gap-2">
                     {['Happy', 'Anxious', 'Irritable', 'Calm', 'Energetic', 'Fatigued', 'Focused', 'Brain Fog'].map(m => {
                       const isSelected = formData?.mood?.includes(m);
