@@ -1,7 +1,13 @@
 import { Heart, Droplet } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
+import { useAppStore } from "@/lib/store";
+import { format } from "date-fns";
 
 export default function Calendar() {
+  const logs = useAppStore(state => state.logs);
+  const setIsLogOpen = useAppStore(state => state.setIsLogOpen);
+  const setSelectedLogDate = useAppStore(state => state.setSelectedLogDate);
+
   // Generate a few years of mock data
   const generateMonths = () => {
     const monthsData = [];
@@ -32,7 +38,11 @@ export default function Calendar() {
   
   // Basic mock cycle simulation: 28 day cycle
   const getCycleData = (year: number, month: number, day: number) => {
-    // Arbitrary anchor date for the cycle
+    // Format date string to check logs
+    const dateStr = format(new Date(year, month, day), "yyyy-MM-dd");
+    const log = logs[dateStr];
+
+    // Arbitrary anchor date for the cycle for background prediction
     const anchor = new Date(2023, 0, 1).getTime();
     const current = new Date(year, month, day).getTime();
     const diffDays = Math.floor((current - anchor) / (1000 * 60 * 60 * 24));
@@ -40,12 +50,18 @@ export default function Calendar() {
     // Ensure positive modulo
     const cycleDay = ((diffDays % 28) + 28) % 28 + 1;
     
-    const isBleeding = cycleDay >= 1 && cycleDay <= 5;
-    const isFertile = cycleDay >= 12 && cycleDay <= 16;
-    const isOvulation = cycleDay === 15;
-    const hadSex = (day % 4 === 0);
+    // Override with actual logs if they exist
+    const isBleeding = log?.bleeding && log.bleeding !== "none" ? true : false;
+    const isFertile = cycleDay >= 12 && cycleDay <= 16; // Still mocked prediction
+    const isOvulation = cycleDay === 15; // Still mocked prediction
+    const hadSex = log?.sex && log.sex !== "none" ? true : false;
 
-    return { cycleDay, isBleeding, isFertile, isOvulation, hadSex };
+    return { cycleDay, isBleeding, isFertile, isOvulation, hadSex, dateStr };
+  };
+
+  const handleDayClick = (dateStr: string) => {
+    setSelectedLogDate(dateStr);
+    setIsLogOpen(true);
   };
 
   // Scroll to current month on mount
@@ -83,13 +99,17 @@ export default function Calendar() {
               {/* Days of month */}
               {Array.from({ length: month.daysInMonth }).map((_, i) => {
                 const day = i + 1;
-                const { cycleDay, isBleeding, isFertile, isOvulation, hadSex } = getCycleData(month.year, month.monthIndex, day);
+                const { cycleDay, isBleeding, isFertile, isOvulation, hadSex, dateStr } = getCycleData(month.year, month.monthIndex, day);
 
                 return (
-                  <div key={i} className={`flex flex-col items-center justify-start rounded-xl p-1 h-[60px] relative transition-colors cursor-pointer
-                    ${isFertile ? 'bg-primary/10 border border-primary/20' : 'hover:bg-muted'}
-                    ${isOvulation ? 'bg-primary/20 border-primary/40 shadow-sm' : ''}
-                  `}>
+                  <div 
+                    key={i} 
+                    onClick={() => handleDayClick(dateStr)}
+                    className={`flex flex-col items-center justify-start rounded-xl p-1 h-[60px] relative transition-colors cursor-pointer
+                      ${isFertile ? 'bg-primary/10 border border-primary/20' : 'hover:bg-muted'}
+                      ${isOvulation ? 'bg-primary/20 border-primary/40 shadow-sm' : ''}
+                    `}
+                  >
                     <span className="text-sm font-medium">{day}</span>
                     <span className="text-[9px] text-muted-foreground mt-0.5">CD{cycleDay}</span>
                     

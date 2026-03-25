@@ -1,23 +1,52 @@
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerDescription } from "@/components/ui/drawer";
 import { Button } from "@/components/ui/button";
-import { Droplet, Thermometer, Sun, Target, Heart, BedDouble, Pill, Frown, Coffee, Dumbbell, Smile, ShieldCheck, Activity } from "lucide-react";
-import { useState } from "react";
+import { Droplet, Thermometer, Sun, Target, Heart, BedDouble, Pill, Frown, Coffee, Dumbbell, Smile, ShieldCheck, Activity, Waves, Droplets } from "lucide-react";
+import { useState, useEffect } from "react";
+import { useAppStore } from "@/lib/store";
+import { format, parseISO } from "date-fns";
+import { CervicalMucus } from "@/lib/fertilityLogic";
 
-export default function QuickLogDrawer({ 
-  open, 
-  onOpenChange 
-}: { 
-  open: boolean; 
-  onOpenChange: (open: boolean) => void;
-}) {
+export default function QuickLogDrawer() {
   const [activeTab, setActiveTab] = useState<'core' | 'optional'>('core');
+  
+  const open = useAppStore(state => state.isLogOpen);
+  const onOpenChange = useAppStore(state => state.setIsLogOpen);
+  const selectedLogDate = useAppStore(state => state.selectedLogDate);
+  const logs = useAppStore(state => state.logs);
+  const setLog = useAppStore(state => state.setLog);
+
+  // Local state for the form, initialized from store when opened
+  const [formData, setFormData] = useState(logs[selectedLogDate]);
+
+  useEffect(() => {
+    if (open) {
+      setFormData(logs[selectedLogDate] || { 
+        date: selectedLogDate, 
+        bleeding: "none", 
+        cervicalMucus: null, 
+        symptoms: [], 
+        sex: "none" 
+      });
+    }
+  }, [open, selectedLogDate, logs]);
+
+  const handleSave = () => {
+    setLog(selectedLogDate, formData);
+    onOpenChange(false);
+  };
+
+  const updateField = (field: string, value: any) => {
+    setFormData(prev => ({ ...prev, [field]: value }));
+  };
+
+  const formattedDate = selectedLogDate ? format(parseISO(selectedLogDate), "MMM d, yyyy") : "";
 
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent className="h-[92vh] bg-background border-t border-border rounded-t-[2rem] flex flex-col">
         <DrawerHeader className="text-center pb-0 shrink-0">
           <DrawerTitle className="text-2xl font-serif text-foreground">Quick Log</DrawerTitle>
-          <DrawerDescription>Track your signs in under 10 seconds.</DrawerDescription>
+          <DrawerDescription>Logging for {formattedDate}</DrawerDescription>
           
           <div className="flex bg-muted p-1 rounded-full mt-4 max-w-xs mx-auto">
             <button 
@@ -51,6 +80,8 @@ export default function QuickLogDrawer({
                   </div>
                   <input 
                     type="number" 
+                    value={formData?.temperature || ''}
+                    onChange={(e) => updateField('temperature', parseFloat(e.target.value))}
                     placeholder="36.50" 
                     step="0.01"
                     className="text-4xl font-serif bg-transparent border-none outline-none w-32 text-foreground placeholder:text-muted-foreground/30 focus:ring-0"
@@ -64,59 +95,53 @@ export default function QuickLogDrawer({
                 <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-widest px-1">Cervical Mucus</h3>
                 <div className="grid grid-cols-4 gap-2">
                   {[
-                    { label: "Dry", icon: Sun, color: "bg-muted text-muted-foreground" },
-                    { label: "Creamy", icon: Droplet, color: "bg-accent/50 text-foreground" },
-                    { label: "Wet", icon: Droplet, color: "bg-primary/20 text-primary" },
-                    { label: "Egg White", icon: Target, color: "bg-primary text-primary-foreground" }
-                  ].map((type) => (
-                    <button key={type.label} className="flex flex-col items-center justify-center gap-2 p-3 rounded-2xl border border-border/50 hover:border-primary/50 transition-colors bg-card aspect-square">
-                      <div className={`p-2 rounded-full ${type.color}`}>
-                        <type.icon className="w-5 h-5" />
-                      </div>
-                      <span className="text-[10px] font-medium text-center leading-tight">{type.label}</span>
-                    </button>
-                  ))}
+                    { label: "Dry", value: "dry", icon: () => <Sun className="w-5 h-5 text-muted-foreground" />, color: "bg-muted" },
+                    { label: "Creamy", value: "creamy", icon: () => <div className="w-5 h-5 rounded-sm bg-foreground/30 blur-[1px] mx-auto" />, color: "bg-card" },
+                    { label: "Wet", value: "wet", icon: () => <Droplet className="w-5 h-5 text-primary/80 fill-primary/80 mx-auto" />, color: "bg-card" },
+                    { label: "Egg White", value: "eggwhite", icon: () => <div className="flex -space-x-1 justify-center"><Droplet className="w-5 h-5 text-primary fill-primary" /><Droplet className="w-5 h-5 text-primary fill-primary" /></div>, color: "bg-card" }
+                  ].map((type) => {
+                    const isSelected = formData?.cervicalMucus === type.value;
+                    return (
+                      <button 
+                        key={type.label} 
+                        onClick={() => updateField('cervicalMucus', isSelected ? null : type.value)}
+                        className={`flex flex-col items-center justify-center gap-2 p-3 rounded-2xl border transition-colors aspect-square
+                          ${isSelected ? 'border-primary bg-primary/5' : 'border-border/50 hover:border-primary/50 bg-card'}
+                        `}
+                      >
+                        <div className="flex items-center justify-center h-8 w-full">
+                           <type.icon />
+                        </div>
+                        <span className={`text-[10px] font-medium text-center leading-tight ${isSelected ? 'text-primary' : 'text-foreground'}`}>{type.label}</span>
+                      </button>
+                    )
+                  })}
                 </div>
               </section>
 
-              {/* Sensation */}
+              {/* Vaginal Feel / Sensation */}
               <section className="space-y-3">
-                <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-widest px-1">Sensation</h3>
+                <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-widest px-1">Vaginal Feel</h3>
                 <div className="flex gap-2">
-                  {['Dry', 'Moist', 'Slippery'].map((s) => (
-                    <button key={s} className="flex-1 py-3 rounded-2xl border border-border bg-card text-sm font-medium hover:bg-primary hover:text-primary-foreground hover:border-primary transition-colors">
-                      {s}
-                    </button>
-                  ))}
-                </div>
-              </section>
-
-              {/* Cervical Position (Tactile) */}
-              <section className="space-y-3">
-                <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-widest px-1">Cervix</h3>
-                <div className="space-y-2">
-                  <div className="flex gap-2">
-                    <div className="flex-1 bg-card rounded-2xl border border-border p-3">
-                      <p className="text-[10px] text-muted-foreground uppercase mb-2 font-semibold">Position</p>
-                      <div className="flex gap-1">
-                        {['Low', 'Med', 'High'].map(p => <button key={p} className="flex-1 py-1.5 text-xs bg-muted rounded-lg hover:bg-primary/20 hover:text-primary font-medium transition-colors">{p}</button>)}
-                      </div>
-                    </div>
-                  </div>
-                  <div className="flex gap-2">
-                    <div className="flex-1 bg-card rounded-2xl border border-border p-3">
-                      <p className="text-[10px] text-muted-foreground uppercase mb-2 font-semibold">Firmness</p>
-                      <div className="flex gap-1">
-                        {['Firm', 'Soft'].map(p => <button key={p} className="flex-1 py-1.5 text-xs bg-muted rounded-lg hover:bg-primary/20 hover:text-primary font-medium transition-colors">{p}</button>)}
-                      </div>
-                    </div>
-                    <div className="flex-1 bg-card rounded-2xl border border-border p-3">
-                      <p className="text-[10px] text-muted-foreground uppercase mb-2 font-semibold">Openness</p>
-                      <div className="flex gap-1">
-                        {['Closed', 'Open'].map(p => <button key={p} className="flex-1 py-1.5 text-xs bg-muted rounded-lg hover:bg-primary/20 hover:text-primary font-medium transition-colors">{p}</button>)}
-                      </div>
-                    </div>
-                  </div>
+                  {[
+                    { label: 'Dry', value: 'dry', icon: Sun },
+                    { label: 'Moist', value: 'moist', icon: Droplets },
+                    { label: 'Slippery', value: 'slippery', icon: Waves }
+                  ].map((s) => {
+                     const isSelected = formData?.sensation === s.value;
+                     return (
+                        <button 
+                          key={s.label} 
+                          onClick={() => updateField('sensation', isSelected ? null : s.value)}
+                          className={`flex-1 py-3 rounded-2xl border flex items-center justify-center gap-2 text-sm font-medium transition-colors
+                            ${isSelected ? 'bg-primary text-primary-foreground border-primary' : 'border-border bg-card hover:border-primary/50'}
+                          `}
+                        >
+                          <s.icon className={`w-4 h-4 ${isSelected ? 'text-primary-foreground' : (s.value === 'slippery' ? 'text-primary' : 'text-muted-foreground')}`} />
+                          {s.label}
+                        </button>
+                     )
+                  })}
                 </div>
               </section>
 
@@ -143,17 +168,32 @@ export default function QuickLogDrawer({
                 </h3>
                 <div className="space-y-2">
                   <div className="grid grid-cols-2 gap-2">
-                    <button className="flex flex-col items-center justify-center p-3 rounded-2xl border border-border bg-card hover:border-secondary hover:bg-secondary/10 transition-colors gap-1">
+                    <button 
+                      onClick={() => updateField('sex', formData?.sex === 'withdrawal' ? 'none' : 'withdrawal')}
+                      className={`flex flex-col items-center justify-center p-3 rounded-2xl border transition-colors gap-1
+                        ${formData?.sex === 'withdrawal' ? 'border-secondary-foreground bg-secondary/10' : 'border-border bg-card hover:border-secondary-foreground/50'}
+                      `}
+                    >
                       <span className="text-sm font-medium">Unprotected</span>
                       <span className="text-[10px] text-muted-foreground">Withdrawal</span>
                     </button>
-                    <button className="flex flex-col items-center justify-center p-3 rounded-2xl border border-border bg-card hover:border-secondary hover:bg-secondary/10 transition-colors gap-1">
+                    <button 
+                      onClick={() => updateField('sex', formData?.sex === 'unprotected' ? 'none' : 'unprotected')}
+                      className={`flex flex-col items-center justify-center p-3 rounded-2xl border transition-colors gap-1
+                         ${formData?.sex === 'unprotected' ? 'border-destructive bg-destructive/10' : 'border-border bg-card hover:border-destructive/50'}
+                      `}
+                    >
                       <span className="text-sm font-medium">Unprotected</span>
                       <span className="text-[10px] text-muted-foreground">No Withdrawal</span>
                     </button>
                   </div>
                   <div className="grid grid-cols-2 gap-2">
-                    <button className="flex items-center justify-center p-3 rounded-2xl border border-border bg-card hover:border-secondary hover:bg-secondary/10 transition-colors gap-2">
+                    <button 
+                      onClick={() => updateField('sex', formData?.sex === 'protected' ? 'none' : 'protected')}
+                      className={`flex items-center justify-center p-3 rounded-2xl border transition-colors gap-2
+                         ${formData?.sex === 'protected' ? 'border-primary bg-primary/10' : 'border-border bg-card hover:border-primary/50'}
+                      `}
+                    >
                       <ShieldCheck className="w-4 h-4" />
                       <span className="text-sm font-medium">Protected</span>
                     </button>
@@ -213,7 +253,7 @@ export default function QuickLogDrawer({
 
         {/* Sticky Save Button */}
         <div className="p-4 bg-background border-t border-border absolute bottom-0 w-full shrink-0 shadow-[0_-10px_20px_rgba(0,0,0,0.05)]">
-          <Button className="w-full rounded-2xl py-6 text-lg font-medium shadow-lg hover:shadow-xl transition-shadow" onClick={() => onOpenChange(false)}>
+          <Button className="w-full rounded-2xl py-6 text-lg font-medium shadow-lg hover:shadow-xl transition-shadow" onClick={handleSave}>
             Save Entry
           </Button>
         </div>

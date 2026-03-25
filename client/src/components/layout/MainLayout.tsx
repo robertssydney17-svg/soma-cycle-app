@@ -1,12 +1,14 @@
 import { Link, useLocation } from "wouter";
 import { Home, Calendar as CalendarIcon, LineChart, BookOpen, Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useState } from "react";
 import QuickLogDrawer from "@/components/QuickLogDrawer";
+import { useAppStore } from "@/lib/store";
+import { format } from "date-fns";
 
 export default function MainLayout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
-  const [isLogOpen, setIsLogOpen] = useState(false);
+  const setIsLogOpen = useAppStore(state => state.setIsLogOpen);
+  const setSelectedLogDate = useAppStore(state => state.setSelectedLogDate);
 
   const navItems = [
     { href: "/", icon: Home, label: "Today" },
@@ -15,6 +17,11 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
     { href: "/charts", icon: LineChart, label: "Charts" },
     { href: "/learn", icon: BookOpen, label: "Learn" },
   ];
+
+  const handleOpenLog = () => {
+    setSelectedLogDate(format(new Date(), "yyyy-MM-dd"));
+    setIsLogOpen(true);
+  };
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col md:max-w-md md:mx-auto relative shadow-2xl overflow-hidden md:border-x border-border">
@@ -32,7 +39,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
               return (
                 <button 
                   key="log-btn" 
-                  onClick={() => setIsLogOpen(true)}
+                  onClick={handleOpenLog}
                   className="bg-primary text-primary-foreground p-4 rounded-full shadow-[0_8px_30px_rgb(0,0,0,0.12)] transform -translate-y-8 hover:scale-105 active:scale-95 transition-all duration-200 border-4 border-background"
                 >
                   <Plus className="w-7 h-7" strokeWidth={2.5} />
@@ -41,26 +48,24 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
             }
             
             return (
-              <Link key={item.href} href={item.href}>
-                <a className={cn(
-                  "flex flex-col items-center gap-1.5 px-2 py-1 transition-all duration-300", 
-                  isActive ? "text-primary scale-110" : "text-muted-foreground hover:text-primary/70"
+              <Link key={item.href} href={item.href} className={cn(
+                "flex flex-col items-center gap-1.5 px-2 py-1 transition-all duration-300", 
+                isActive ? "text-primary scale-110" : "text-muted-foreground hover:text-primary/70"
+              )}>
+                <item.icon className="w-6 h-6" strokeWidth={isActive ? 2.5 : 1.5} />
+                <span className={cn(
+                  "text-[10px] tracking-wide",
+                  isActive ? "font-semibold" : "font-medium"
                 )}>
-                  <item.icon className="w-6 h-6" strokeWidth={isActive ? 2.5 : 1.5} />
-                  <span className={cn(
-                    "text-[10px] tracking-wide",
-                    isActive ? "font-semibold" : "font-medium"
-                  )}>
-                    {item.label}
-                  </span>
-                </a>
+                  {item.label}
+                </span>
               </Link>
             );
           })}
         </div>
       </nav>
 
-      <QuickLogDrawer open={isLogOpen} onOpenChange={setIsLogOpen} />
+      <QuickLogDrawer />
     </div>
   );
 }

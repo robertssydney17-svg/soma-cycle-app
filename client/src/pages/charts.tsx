@@ -2,11 +2,14 @@ import { useState } from "react";
 import { Droplet, Droplets, Heart, ChevronDown, Check, ShieldCheck, Activity, CopyPlus, History, Maximize2, Waves, MoreVertical, Sun } from "lucide-react";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, ResponsiveContainer, ReferenceArea } from "recharts";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetTrigger } from "@/components/ui/sheet";
+import { useAppStore } from "@/lib/store";
+import { format, subDays } from "date-fns";
 
 export default function Charts() {
   const [showComparison, setShowComparison] = useState(false);
   const [selectedCycles, setSelectedCycles] = useState<number[]>([3]);
   const [isOverlayMenuOpen, setIsOverlayMenuOpen] = useState(false);
+  const logs = useAppStore(state => state.logs);
   
   // Generate mock data for a 28-day cycle
   const generateCycleData = (cycleNum = 4) => {
@@ -22,50 +25,55 @@ export default function Charts() {
       
       let temp = baseTemp + (Math.random() * 0.15 - 0.05);
       
-      if (cycleNum === 4 && day > 21) {
-        data.push({
-          cycleDay: day,
-          temp: null,
-          bleeding: null,
-          mucus: null,
-          sensation: null,
-          cervix: null,
-          sex: null,
-        });
-        continue;
-      }
-
       let bleeding = null;
       let mucus = null;
       let sensation = null;
       let cervix = null;
       let sex = null;
 
-      if (cycleNum === 4) { // Only showing detailed signs for current cycle to prevent clutter
-        if (day >= 1 && day <= 5) {
-          if (day === 1 || day === 2) bleeding = "Heavy";
-          else if (day === 3) bleeding = "Medium";
-          else if (day === 4) bleeding = "Light";
-          else if (day === 5) bleeding = "Spotting";
-        } else if (day >= 10 && day <= 15) {
-          if (day === 11 || day === 12) mucus = "Creamy";
-          if (day === 13 || day === 14) mucus = "Wet";
-          if (day === 15) mucus = "Egg White";
+      // We'll replace the current cycle with real data from store if available
+      if (cycleNum === 4) {
+        // Today is cycle day 15 for mockup logic
+        const daysAgo = 28 - day;
+        const d = subDays(new Date(), daysAgo - (28 - 15)); // Align CD 15 to today
+        const dateStr = format(d, "yyyy-MM-dd");
+        const log = logs[dateStr];
+
+        if (log) {
+          temp = log.temperature || temp;
+          if (log.bleeding !== "none") bleeding = log.bleeding.charAt(0).toUpperCase() + log.bleeding.slice(1);
           
-          if (day === 11 || day === 12) sensation = "Moist";
-          if (day >= 13) sensation = "Slippery";
+          if (log.cervicalMucus === "eggwhite") mucus = "Egg White";
+          else if (log.cervicalMucus) mucus = log.cervicalMucus.charAt(0).toUpperCase() + log.cervicalMucus.slice(1);
           
-          if (day === 11) cervix = { pos: 'low', firm: 'firm', open: false };
-          if (day === 12 || day === 13) cervix = { pos: 'med', firm: 'soft', open: false };
-          if (day === 14 || day === 15) cervix = { pos: 'high', firm: 'soft', open: true };
-          
-          if (day === 10) sex = "Protected";
-          if (day === 12) sex = "Unprotected-Withdrawal";
-          if (day === 14) sex = "Unprotected-NoWithdrawal";
-        } else if (day > 15) {
-          mucus = "Dry";
-          sensation = "Dry";
-          cervix = { pos: 'low', firm: 'firm', open: false };
+          // @ts-ignore
+          if (log.sensation) sensation = log.sensation.charAt(0).toUpperCase() + log.sensation.slice(1);
+
+          if (log.cervicalPosition) {
+            cervix = {
+              pos: log.cervicalPosition.height,
+              firm: log.cervicalPosition.softness,
+              open: log.cervicalPosition.openness === 'open'
+            };
+          }
+
+          if (log.sex === "unprotected") sex = "Unprotected-NoWithdrawal";
+          else if (log.sex === "withdrawal") sex = "Unprotected-Withdrawal";
+          else if (log.sex === "protected") sex = "Protected";
+          else if (log.sex && log.sex !== "none") sex = "Other";
+        }
+
+        if (day > 15 && !log) {
+          data.push({
+            cycleDay: day,
+            temp: null,
+            bleeding: null,
+            mucus: null,
+            sensation: null,
+            cervix: null,
+            sex: null,
+          });
+          continue;
         }
       }
 

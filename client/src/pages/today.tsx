@@ -1,28 +1,62 @@
-import { useState, useMemo } from "react";
-import { Droplet, Info, Thermometer, Droplets, Target, ChevronRight } from "lucide-react";
+import { useMemo } from "react";
+import { Droplet, Info, Thermometer, Droplets, Target, Waves, Sun } from "lucide-react";
 import { determineFertilityInsights, DailyLog } from "@/lib/fertilityLogic";
-import { format, subDays, addDays } from "date-fns";
+import { format, subDays, addDays, parseISO, differenceInDays } from "date-fns";
+import { useAppStore } from "@/lib/store";
 
 export default function Today() {
-  // Generate some mock previous data to feed into the logic module
+  const logs = useAppStore(state => state.logs);
+  const setIsLogOpen = useAppStore(state => state.setIsLogOpen);
+  const setSelectedLogDate = useAppStore(state => state.setSelectedLogDate);
   const todayStr = format(new Date(), "yyyy-MM-dd");
   
-  const mockPreviousDays: DailyLog[] = Array.from({ length: 14 }).map((_, i) => {
-    const d = subDays(new Date(), 14 - i);
-    const dayStr = format(d, "yyyy-MM-dd");
-    return {
-      date: dayStr,
-      temperature: 36.2 + (Math.random() * 0.2),
-      bleeding: i < 5 ? "medium" : "none", // period in first 5 days of mock data
-      cervicalMucus: i > 10 ? "wet" : "dry",
-      symptoms: [],
-      sex: "none"
-    } as DailyLog;
-  });
+  const todayLog = logs[todayStr] || { 
+    date: todayStr, 
+    bleeding: "none", 
+    cervicalMucus: null, 
+    symptoms: [], 
+    sex: "none" 
+  };
 
   const insights = useMemo(() => {
-    return determineFertilityInsights(mockPreviousDays, todayStr);
-  }, [todayStr]);
+    const logsArray = Object.values(logs);
+    return determineFertilityInsights(logsArray, todayStr);
+  }, [logs, todayStr]);
+
+  const handleDayClick = (dateStr: string) => {
+    setSelectedLogDate(dateStr);
+    setIsLogOpen(true);
+  };
+
+  // Helper functions to render icons correctly based on store data
+  const renderMucusIcon = () => {
+    switch(todayLog.cervicalMucus) {
+      case "eggwhite": 
+        return <div className="flex -space-x-1"><Droplet className="w-6 h-6 text-primary fill-primary" /><Droplet className="w-6 h-6 text-primary fill-primary" /></div>;
+      case "wet": 
+        return <Droplet className="w-6 h-6 text-primary/80 fill-primary/80" />;
+      case "creamy": 
+        return <div className="w-6 h-6 rounded-sm bg-foreground/30 blur-[1px]" />;
+      case "dry": 
+        return <Sun className="w-6 h-6 text-muted-foreground" />;
+      default: 
+        return <Droplet className="w-6 h-6 text-muted-foreground/30" />;
+    }
+  };
+
+  const renderSensationIcon = () => {
+    // @ts-ignore
+    switch(todayLog.sensation) {
+      case "slippery": 
+        return <Waves className="w-6 h-6 text-primary stroke-[2.5]" />;
+      case "moist": 
+        return <Droplets className="w-6 h-6 text-foreground/60" />;
+      case "dry": 
+        return <Sun className="w-6 h-6 text-muted-foreground" />;
+      default: 
+        return <Droplets className="w-6 h-6 text-muted-foreground/30" />;
+    }
+  };
 
   return (
     <div className="flex flex-col gap-6 p-6 pt-10 min-h-full">
@@ -36,20 +70,28 @@ export default function Today() {
 
       {/* Mini Weekly Strip */}
       <div className="flex justify-between items-center bg-card/50 backdrop-blur-sm p-3 rounded-3xl border border-border shadow-sm">
-        {[12, 13, 14, 15, 16, 17, 18].map((day, i) => {
-          const isToday = day === 15;
-          const isFertile = day >= 13 && day <= 17;
+        {[-3, -2, -1, 0, 1, 2, 3].map((offset) => {
+          const d = addDays(new Date(), offset);
+          const dateStr = format(d, "yyyy-MM-dd");
+          const dayNum = d.getDate();
+          const dayName = format(d, "E").charAt(0);
+          const isToday = offset === 0;
+          
           return (
-            <div 
-              key={day} 
+            <button 
+              key={offset} 
+              onClick={() => handleDayClick(dateStr)}
               className={`flex flex-col items-center justify-center w-10 h-12 rounded-2xl transition-all ${
                 isToday ? 'bg-primary text-primary-foreground shadow-md scale-110 font-bold' : 
-                isFertile ? 'bg-primary/10 text-foreground border border-primary/20' : 'text-muted-foreground'
+                'text-muted-foreground hover:bg-muted/50'
               }`}
             >
-              <span className="text-[10px] opacity-80 uppercase">{['S','M','T','W','T','F','S'][i]}</span>
-              <span className="text-sm mt-0.5">{day}</span>
-            </div>
+              <span className="text-[10px] opacity-80 uppercase">{dayName}</span>
+              <span className="text-sm mt-0.5">{dayNum}</span>
+              {logs[dateStr] && Object.keys(logs[dateStr]).length > 1 && !isToday && (
+                <div className="w-1 h-1 rounded-full bg-primary mt-0.5" />
+              )}
+            </button>
           )
         })}
       </div>
@@ -64,31 +106,32 @@ export default function Today() {
           </div>
           <div>
             <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">Temp</h3>
-            <p className="text-2xl font-serif">36.50°C</p>
+            <p className="text-2xl font-serif">{todayLog.temperature ? `${todayLog.temperature.toFixed(2)}°C` : '--'}</p>
           </div>
         </div>
 
         {/* Cervical Mucus */}
         <div className="bg-card p-4 rounded-3xl border border-border/60 shadow-sm flex flex-col items-center justify-center text-center gap-2 aspect-square relative overflow-hidden group">
           <div className="absolute inset-0 bg-gradient-to-br from-primary/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-          <div className="bg-primary/20 p-3 rounded-full text-primary mb-1">
-            <Droplet className="w-6 h-6 fill-primary/80" />
+          <div className="bg-primary/20 p-3 rounded-full text-primary mb-1 flex items-center justify-center h-12 w-12">
+            {renderMucusIcon()}
           </div>
           <div>
             <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">Mucus</h3>
-            <p className="text-lg font-serif">Wet</p>
+            <p className="text-lg font-serif capitalize">{todayLog.cervicalMucus || '--'}</p>
           </div>
         </div>
 
-        {/* Sensation */}
+        {/* Sensation / Vaginal Feel */}
         <div className="bg-card p-4 rounded-3xl border border-border/60 shadow-sm flex flex-col items-center justify-center text-center gap-2 aspect-square relative overflow-hidden group">
           <div className="absolute inset-0 bg-gradient-to-br from-secondary/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-          <div className="bg-secondary/20 p-3 rounded-full text-foreground mb-1">
-            <Droplets className="w-6 h-6" />
+          <div className="bg-secondary/20 p-3 rounded-full text-foreground mb-1 flex items-center justify-center h-12 w-12">
+            {renderSensationIcon()}
           </div>
           <div>
-            <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">Sensation</h3>
-            <p className="text-lg font-serif">Moist</p>
+            <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">Vaginal Feel</h3>
+            {/* @ts-ignore */}
+            <p className="text-lg font-serif capitalize">{todayLog.sensation || '--'}</p>
           </div>
         </div>
 
@@ -99,7 +142,15 @@ export default function Today() {
             <Target className="w-6 h-6" />
           </div>
           <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">Cervix</h3>
-          <p className="text-sm font-serif leading-tight">High<br/>Soft<br/>Open</p>
+          <p className="text-sm font-serif leading-tight">
+            {todayLog.cervicalPosition ? (
+              <>
+                <span className="capitalize">{todayLog.cervicalPosition.height}</span><br/>
+                <span className="capitalize">{todayLog.cervicalPosition.softness}</span><br/>
+                <span className="capitalize">{todayLog.cervicalPosition.openness}</span>
+              </>
+            ) : '--'}
+          </p>
         </div>
       </section>
 
