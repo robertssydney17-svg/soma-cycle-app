@@ -1,7 +1,7 @@
-import { Heart, Droplet, ShieldCheck, ShieldHalf, Sparkles, X, Plus } from "lucide-react";
+import { Heart, Droplet, ShieldCheck, ShieldHalf, Sparkles, X, Plus, ChevronLeft, ChevronRight } from "lucide-react";
 import { useState, useRef, useEffect, useMemo } from "react";
 import { useAppStore } from "@/lib/store";
-import { format, parseISO } from "date-fns";
+import { format, parseISO, addDays, subDays } from "date-fns";
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerDescription, DrawerClose } from "@/components/ui/drawer";
 import { Button } from "@/components/ui/button";
 
@@ -74,6 +74,20 @@ export default function Calendar() {
 
   const handleDayClick = (dateStr: string) => {
     setSelectedDaySummary(dateStr);
+  };
+
+  const handlePrevDay = () => {
+    if (selectedDaySummary) {
+      const prev = subDays(parseISO(selectedDaySummary), 1);
+      setSelectedDaySummary(format(prev, "yyyy-MM-dd"));
+    }
+  };
+
+  const handleNextDay = () => {
+    if (selectedDaySummary) {
+      const next = addDays(parseISO(selectedDaySummary), 1);
+      setSelectedDaySummary(format(next, "yyyy-MM-dd"));
+    }
   };
 
   const handleEditLog = () => {
@@ -183,8 +197,15 @@ export default function Calendar() {
       <Drawer open={!!selectedDaySummary} onOpenChange={(open) => !open && setSelectedDaySummary(null)}>
         <DrawerContent className="bg-background border-t border-border rounded-t-[2rem] p-6 pb-10">
           <DrawerHeader className="px-0 pt-0 text-left">
-            <div className="flex justify-between items-start">
-              <div>
+            <div className="flex justify-between items-center mb-4">
+              <button 
+                onClick={handlePrevDay}
+                className="p-2 bg-muted rounded-full hover:bg-muted/80 transition-colors"
+              >
+                <ChevronLeft className="w-5 h-5 text-foreground" />
+              </button>
+              
+              <div className="text-center">
                 <DrawerTitle className="text-2xl font-serif">
                   {selectedDaySummary ? format(parseISO(selectedDaySummary), "MMM d, yyyy") : ""}
                 </DrawerTitle>
@@ -192,8 +213,18 @@ export default function Calendar() {
                   Cycle Day {selectedDaySummary ? getCycleData(parseISO(selectedDaySummary).getFullYear(), parseISO(selectedDaySummary).getMonth(), parseISO(selectedDaySummary).getDate()).cycleDay : '--'}
                 </DrawerDescription>
               </div>
+
+              <button 
+                onClick={handleNextDay}
+                className="p-2 bg-muted rounded-full hover:bg-muted/80 transition-colors"
+              >
+                <ChevronRight className="w-5 h-5 text-foreground" />
+              </button>
+            </div>
+            
+            <div className="flex justify-end border-b border-border/50 pb-2">
               <DrawerClose asChild>
-                <button className="p-2 bg-muted rounded-full hover:bg-muted/80 transition-colors">
+                <button className="p-1.5 bg-muted rounded-full hover:bg-muted/80 transition-colors text-muted-foreground">
                   <X className="w-4 h-4" />
                 </button>
               </DrawerClose>
