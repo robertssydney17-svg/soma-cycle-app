@@ -20,6 +20,8 @@ export interface DailyLog {
   cervicalMucus: CervicalMucus | null;
   cervicalPosition?: CervicalPosition;
   symptoms: string[];
+  mood: string[];
+  habits: string[];
   sex: Sex;
 }
 

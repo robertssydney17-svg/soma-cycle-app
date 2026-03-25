@@ -27,6 +27,8 @@ export default function QuickLogDrawer() {
         bleeding: "none", 
         cervicalMucus: null, 
         symptoms: [], 
+        mood: [],
+        habits: [],
         sex: "none" 
       });
       // Ensure we are on core tab if a specific core section is focused
@@ -43,6 +45,15 @@ export default function QuickLogDrawer() {
 
   const updateField = (field: string, value: any) => {
     setFormData(prev => ({ ...prev, [field]: value }));
+  };
+
+  const toggleArrayItem = (field: 'symptoms' | 'mood' | 'habits', item: string) => {
+    const currentList = formData?.[field] || [];
+    if (currentList.includes(item)) {
+      updateField(field, currentList.filter((i: string) => i !== item));
+    } else {
+      updateField(field, [...currentList, item]);
+    }
   };
 
   const formattedDate = selectedLogDate ? format(parseISO(selectedLogDate), "MMM d, yyyy") : "";
@@ -352,37 +363,64 @@ export default function QuickLogDrawer() {
                 <div>
                   <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-widest px-1 mb-3">Symptoms</h3>
                   <div className="flex flex-wrap gap-2">
-                    {['Cramps', 'Back Pain', 'Breast Tenderness', 'Nausea', 'Headache', 'Bloating', 'Cravings', 'Ovulation Pain'].map(s => (
-                      <button key={s} className="px-4 py-2 rounded-full border border-border bg-card text-xs font-medium hover:border-primary/50 transition-colors">
-                        {s}
-                      </button>
-                    ))}
+                    {['Cramps', 'Back Pain', 'Breast Tenderness', 'Nausea', 'Headache', 'Bloating', 'Cravings', 'Ovulation Pain'].map(s => {
+                      const isSelected = formData?.symptoms?.includes(s);
+                      return (
+                        <button 
+                          key={s} 
+                          onClick={() => toggleArrayItem('symptoms', s)}
+                          className={`px-4 py-2 rounded-full border text-xs font-medium transition-colors
+                            ${isSelected ? 'bg-primary/10 border-primary text-primary' : 'border-border bg-card hover:border-primary/50 text-foreground'}
+                          `}
+                        >
+                          {s}
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
 
                 <div>
                   <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-widest px-1 mb-3 mt-6">Mood & Energy</h3>
                   <div className="flex flex-wrap gap-2">
-                    {['Happy', 'Anxious', 'Irritable', 'Calm', 'Energetic', 'Fatigued', 'Focused', 'Brain Fog'].map(s => (
-                      <button key={s} className="px-4 py-2 rounded-full border border-border bg-card text-xs font-medium hover:border-primary/50 transition-colors">
-                        {s}
-                      </button>
-                    ))}
+                    {['Happy', 'Anxious', 'Irritable', 'Calm', 'Energetic', 'Fatigued', 'Focused', 'Brain Fog'].map(m => {
+                      const isSelected = formData?.mood?.includes(m);
+                      return (
+                        <button 
+                          key={m} 
+                          onClick={() => toggleArrayItem('mood', m)}
+                          className={`px-4 py-2 rounded-full border text-xs font-medium transition-colors
+                            ${isSelected ? 'bg-secondary/20 border-secondary text-secondary-foreground' : 'border-border bg-card hover:border-secondary/50 text-foreground'}
+                          `}
+                        >
+                          {m}
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
                 
                 <div>
                   <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-widest px-1 mb-3 mt-6">Habits</h3>
                   <div className="flex flex-wrap gap-2">
-                    <button className="flex items-center gap-2 px-4 py-2 rounded-full border border-border bg-card text-xs font-medium hover:bg-muted transition-colors">
-                      <Coffee className="w-3.5 h-3.5" /> Caffeine
-                    </button>
-                    <button className="flex items-center gap-2 px-4 py-2 rounded-full border border-border bg-card text-xs font-medium hover:bg-muted transition-colors">
-                      <Dumbbell className="w-3.5 h-3.5" /> Exercise
-                    </button>
-                    <button className="flex items-center gap-2 px-4 py-2 rounded-full border border-border bg-card text-xs font-medium hover:bg-muted transition-colors">
-                      <Smile className="w-3.5 h-3.5" /> Therapy
-                    </button>
+                    {[
+                      { id: 'Caffeine', icon: Coffee },
+                      { id: 'Exercise', icon: Dumbbell },
+                      { id: 'Therapy', icon: Smile }
+                    ].map(h => {
+                      const isSelected = formData?.habits?.includes(h.id);
+                      return (
+                        <button 
+                          key={h.id}
+                          onClick={() => toggleArrayItem('habits', h.id)}
+                          className={`flex items-center gap-2 px-4 py-2 rounded-full border text-xs font-medium transition-colors
+                            ${isSelected ? 'bg-accent/10 border-accent text-accent' : 'border-border bg-card hover:border-accent/50 text-foreground'}
+                          `}
+                        >
+                          <h.icon className="w-3.5 h-3.5" /> {h.id}
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
               </section>
