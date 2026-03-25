@@ -161,9 +161,9 @@ export default function Charts() {
     const isOpen = data.open;
 
     return (
-      <div className={`w-2.5 h-2.5 rounded-full flex items-center justify-center transform ${yOffset} transition-all
-        ${isFirm ? 'border-[2px] border-foreground' : 'border border-foreground/40'}
-        ${!isOpen ? (isFirm ? 'bg-foreground' : 'bg-foreground/50') : 'bg-transparent'}
+      <div className={`w-3 h-3 rounded-full flex items-center justify-center transform ${yOffset} transition-all
+        ${isFirm ? 'border-[3px] border-foreground' : 'border border-foreground/30 border-dashed'}
+        ${!isOpen ? (isFirm ? 'bg-foreground' : 'bg-foreground/40') : 'bg-transparent'}
       `} />
     );
   };
@@ -373,7 +373,7 @@ export default function Charts() {
          </div>
          <div className="flex gap-4 text-[8px] font-semibold text-muted-foreground tracking-wider justify-center border-t border-border/50 pt-1 mt-1">
             <span>Cervix: • Closed / ○ Open</span>
-            <span>Firm (thick) / Soft (thin)</span>
+            <span className="flex items-center gap-1">Firm (solid ring) / Soft (dashed ring)</span>
          </div>
       </div>
     </div>
