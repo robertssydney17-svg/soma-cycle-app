@@ -99,7 +99,10 @@ export default function Today() {
       {/* 4 Key Signs Dashboard */}
       <section className="grid grid-cols-2 gap-4">
         {/* Temp */}
-        <div className="bg-card p-4 rounded-3xl border border-border/60 shadow-sm flex flex-col items-center justify-center text-center gap-2 aspect-square relative overflow-hidden group">
+        <button 
+          onClick={() => handleDayClick(todayStr)}
+          className="bg-card p-4 rounded-3xl border border-border/60 shadow-sm flex flex-col items-center justify-center text-center gap-2 aspect-square relative overflow-hidden group hover:border-primary/50 transition-colors"
+        >
           <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
           <div className="bg-primary/10 p-3 rounded-full text-primary mb-1">
             <Thermometer className="w-6 h-6" />
@@ -108,10 +111,13 @@ export default function Today() {
             <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">Temp</h3>
             <p className="text-2xl font-serif">{todayLog.temperature ? `${todayLog.temperature.toFixed(2)}°C` : '--'}</p>
           </div>
-        </div>
+        </button>
 
         {/* Cervical Mucus */}
-        <div className="bg-card p-4 rounded-3xl border border-border/60 shadow-sm flex flex-col items-center justify-center text-center gap-2 aspect-square relative overflow-hidden group">
+        <button 
+          onClick={() => handleDayClick(todayStr)}
+          className="bg-card p-4 rounded-3xl border border-border/60 shadow-sm flex flex-col items-center justify-center text-center gap-2 aspect-square relative overflow-hidden group hover:border-primary/50 transition-colors"
+        >
           <div className="absolute inset-0 bg-gradient-to-br from-primary/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
           <div className="bg-primary/20 p-3 rounded-full text-primary mb-1 flex items-center justify-center h-12 w-12">
             {renderMucusIcon()}
@@ -120,10 +126,13 @@ export default function Today() {
             <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">Mucus</h3>
             <p className="text-lg font-serif capitalize">{todayLog.cervicalMucus || '--'}</p>
           </div>
-        </div>
+        </button>
 
         {/* Sensation / Vaginal Feel */}
-        <div className="bg-card p-4 rounded-3xl border border-border/60 shadow-sm flex flex-col items-center justify-center text-center gap-2 aspect-square relative overflow-hidden group">
+        <button 
+          onClick={() => handleDayClick(todayStr)}
+          className="bg-card p-4 rounded-3xl border border-border/60 shadow-sm flex flex-col items-center justify-center text-center gap-2 aspect-square relative overflow-hidden group hover:border-primary/50 transition-colors"
+        >
           <div className="absolute inset-0 bg-gradient-to-br from-secondary/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
           <div className="bg-secondary/20 p-3 rounded-full text-foreground mb-1 flex items-center justify-center h-12 w-12">
             {renderSensationIcon()}
@@ -133,10 +142,13 @@ export default function Today() {
             {/* @ts-ignore */}
             <p className="text-lg font-serif capitalize">{todayLog.sensation || '--'}</p>
           </div>
-        </div>
+        </button>
 
         {/* Cervix */}
-        <div className="bg-card p-4 rounded-3xl border border-border/60 shadow-sm flex flex-col items-center justify-center text-center gap-1 aspect-square relative overflow-hidden group">
+        <button 
+          onClick={() => handleDayClick(todayStr)}
+          className="bg-card p-4 rounded-3xl border border-border/60 shadow-sm flex flex-col items-center justify-center text-center gap-1 aspect-square relative overflow-hidden group hover:border-primary/50 transition-colors"
+        >
           <div className="absolute inset-0 bg-gradient-to-br from-primary/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
           <div className="bg-primary/10 p-3 rounded-full text-primary mb-1">
             <Target className="w-6 h-6" />
@@ -151,7 +163,7 @@ export default function Today() {
               </>
             ) : '--'}
           </p>
-        </div>
+        </button>
       </section>
 
       {/* Cycle Insights driven by logic */}
