@@ -103,18 +103,6 @@ export default function Today() {
         </div>
       </section>
 
-      {/* Dynamic Status Bar based on logic */}
-      <div className={`p-4 rounded-3xl shadow-sm flex items-center justify-between border ${insights.phase === 'Ovulatory' ? 'bg-primary/10 border-primary/30 text-foreground' : 'bg-primary text-primary-foreground border-transparent'}`}>
-        <div className="flex items-center gap-3 w-full">
-          <Info className="w-6 h-6 shrink-0 opacity-80" />
-          <div className="flex-1">
-            <h3 className="text-[10px] font-bold uppercase tracking-widest opacity-80 mb-0.5">{insights.phase} Phase</h3>
-            <p className="font-serif text-[15px] leading-tight pr-2">{insights.shortDescription}</p>
-          </div>
-          <ChevronRight className="w-5 h-5 shrink-0 opacity-50" />
-        </div>
-      </div>
-
       {/* Cycle Insights driven by logic */}
       <section className="bg-card rounded-3xl p-5 border shadow-sm space-y-4">
         <h3 className="font-serif text-lg text-foreground flex items-center gap-2 border-b border-border/50 pb-3">
@@ -123,9 +111,8 @@ export default function Today() {
         
         <div className="space-y-4 pt-1">
           <div>
-            <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1">Support Tip</p>
-            <p className="text-sm text-foreground/80 leading-relaxed">
-              {insights.supportTip}
+            <p className="text-sm text-foreground/80 leading-relaxed font-medium">
+              {insights.shortDescription} {insights.supportTip}
             </p>
           </div>
 
