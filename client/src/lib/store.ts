@@ -17,18 +17,6 @@ interface AppState {
 
 const generateMockLogs = () => {
   const logs: Record<string, DailyLog> = {};
-  for(let i=0; i<28; i++) {
-    const d = subDays(new Date(), 28 - i);
-    const dayStr = format(d, "yyyy-MM-dd");
-    logs[dayStr] = {
-      date: dayStr,
-      temperature: Number((36.2 + (Math.random() * 0.2)).toFixed(2)),
-      bleeding: i < 5 ? "medium" : "none",
-      cervicalMucus: i > 10 && i < 15 ? "wet" : "dry",
-      symptoms: [],
-      sex: "none"
-    } as DailyLog;
-  }
   return logs;
 };
 
