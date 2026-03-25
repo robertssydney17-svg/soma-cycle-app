@@ -187,35 +187,59 @@ export function determineFertilityInsights(previousDays: DailyLog[], todayStr: s
 
   // 3. Ovulation Test Suggestion
   let ovulationTestSuggestion: string | null = null;
-  let cervixTrigger = false;
-  if (todayLog.cervicalPosition) {
-    const { height, softness, openness } = todayLog.cervicalPosition;
-    if (height === "high" && softness === "soft" && openness === "open") cervixTrigger = true;
-  }
   
-  const painTrigger = todayLog.symptoms.includes("ovulationPain");
+  if (phase === "Follicular" || phase === "Ovulatory") {
+    let cervixTrigger = false;
+    if (todayLog.cervicalPosition) {
+      const { height, softness, openness } = todayLog.cervicalPosition;
+      if (height === "high" && softness === "soft" && openness === "open") cervixTrigger = true;
+    }
+    
+    const painTrigger = todayLog.symptoms?.includes("ovulationPain") || false;
+    
+    const recentFertileMucus = sortedDays.filter(log => {
+      const diff = differenceInDays(todayDate, parseISO(log.date));
+      return diff >= 0 && diff <= 2 && (log.cervicalMucus === "wet" || log.cervicalMucus === "eggwhite");
+    }).length > 0;
 
-  if (hasFertileMucusRecent || cervixTrigger || painTrigger) {
-    ovulationTestSuggestion = "This could be a good time to take an ovulation test if you're tracking.";
+    let tempTrigger = false;
+    if (todayLog.temperature) {
+      const prev3to5Temps = sortedDays.filter(log => {
+        const diff = differenceInDays(todayDate, parseISO(log.date));
+        return diff >= 1 && diff <= 5;
+      }).map(l => l.temperature).filter((t): t is number => t !== undefined);
+      
+      if (prev3to5Temps.length > 0) {
+        const avgTemp = prev3to5Temps.reduce((a, b) => a + b, 0) / prev3to5Temps.length;
+        if (todayLog.temperature > avgTemp) {
+          tempTrigger = true;
+        }
+      }
+    }
+
+    if (recentFertileMucus || cervixTrigger || painTrigger || tempTrigger) {
+      ovulationTestSuggestion = "This could be a good time to take an ovulation test if you're tracking.";
+    }
   }
 
   // 4. Pregnancy Test Suggestion
   let pregnancyTestSuggestion: string | null = null;
-  if (estimatedOvulationDate) {
-    const ovDate = parseISO(estimatedOvulationDate);
-    const fiveDaysBefore = addDays(ovDate, -5);
-    
-    const potentialConceptionDays = sortedDays.filter(log => {
-      const logDate = parseISO(log.date);
-      return (isSameDay(logDate, ovDate) || (isAfter(logDate, fiveDaysBefore) && isBefore(logDate, ovDate))) &&
-             (log.sex === "unprotected" || log.sex === "withdrawal");
-    });
-
-    const potentialConception = potentialConceptionDays.length > 0;
+  
+  if (phase === "Luteal" && estimatedOvDateStr) {
+    const ovDate = parseISO(estimatedOvDateStr);
     const daysSinceOvulation = differenceInDays(todayDate, ovDate);
+    
+    if (daysSinceOvulation >= 12 && daysSinceOvulation <= 18 && todayLog.bleeding === "none") {
+      const fiveDaysBefore = addDays(ovDate, -5);
+      const potentialConceptionDays = sortedDays.filter(log => {
+        const logDate = parseISO(log.date);
+        return (isSameDay(logDate, ovDate) || (isAfter(logDate, fiveDaysBefore) && isBefore(logDate, ovDate))) &&
+               (log.sex === "unprotected" || log.sex === "withdrawal");
+      });
 
-    if (daysSinceOvulation >= 12 && daysSinceOvulation <= 18 && todayLog.bleeding === "none" && potentialConception) {
-      pregnancyTestSuggestion = "If your period hasn’t started, you may consider taking a pregnancy test.";
+      if (potentialConceptionDays.length > 0) {
+        pregnancyTestSuggestion = "If your period hasn’t started, you may consider taking a pregnancy test.";
+      }
     }
   }
 
