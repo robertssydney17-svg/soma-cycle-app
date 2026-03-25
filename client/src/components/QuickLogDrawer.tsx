@@ -310,10 +310,10 @@ export default function QuickLogDrawer() {
                         <button 
                           onClick={() => updateField('sex', formData?.sex === 'withdrawal' ? 'none' : 'withdrawal')}
                           className={`flex flex-col items-center justify-center p-3 rounded-2xl border transition-colors gap-1
-                            ${formData?.sex === 'withdrawal' ? 'border-[#8B5A2B] bg-[#8B5A2B]/10 text-[#8B5A2B]' : 'border-border bg-card hover:border-[#8B5A2B]/50 text-foreground/60'}
+                            ${formData?.sex === 'withdrawal' ? 'border-destructive bg-destructive/10 text-destructive' : 'border-border bg-card hover:border-destructive/50 text-foreground/60'}
                           `}
                         >
-                          <Heart className="w-5 h-5 mb-1 text-[#8B5A2B] fill-[#8B5A2B]" />
+                          <Heart className="w-5 h-5 mb-1 text-destructive" />
                           <span className={`text-sm font-medium ${formData?.sex === 'withdrawal' ? '' : 'text-foreground'}`}>Unprotected</span>
                           <span className="text-[10px] opacity-80">Withdrawal</span>
                         </button>
