@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Droplet, Droplets, Heart, ChevronDown, Check, ShieldCheck, Activity, CopyPlus, History, Maximize2, Waves, MoreVertical } from "lucide-react";
+import { Droplet, Droplets, Heart, ChevronDown, Check, ShieldCheck, Activity, CopyPlus, History, Maximize2, Waves, MoreVertical, Sun } from "lucide-react";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, ResponsiveContainer, ReferenceArea } from "recharts";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetTrigger } from "@/components/ui/sheet";
 
@@ -120,7 +120,7 @@ export default function Charts() {
       case "Creamy": 
         return <div className="w-3.5 h-3.5 rounded-sm bg-foreground/30 blur-[1px]" />;
       case "Dry": 
-        return <div className="text-[7px] font-bold text-muted-foreground uppercase tracking-tighter">DRY</div>;
+        return <Sun className="w-3.5 h-3.5 text-muted-foreground" />;
       default: return null;
     }
   };
@@ -132,7 +132,7 @@ export default function Charts() {
       case "Moist": 
         return <Droplets className="w-3.5 h-3.5 text-foreground/60" />;
       case "Dry": 
-        return <div className="text-[7px] font-bold text-muted-foreground uppercase tracking-tighter">DRY</div>;
+        return <Sun className="w-3.5 h-3.5 text-muted-foreground" />;
       default: return null;
     }
   };
