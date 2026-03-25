@@ -300,40 +300,44 @@ export default function QuickLogDrawer() {
                         <button 
                           onClick={() => updateField('sex', formData?.sex === 'withdrawal' ? 'none' : 'withdrawal')}
                           className={`flex flex-col items-center justify-center p-3 rounded-2xl border transition-colors gap-1
-                            ${formData?.sex === 'withdrawal' ? 'border-secondary-foreground bg-secondary/10' : 'border-border bg-card hover:border-secondary-foreground/50'}
+                            ${formData?.sex === 'withdrawal' ? 'border-secondary-foreground bg-secondary/10 text-secondary-foreground' : 'border-border bg-card hover:border-secondary-foreground/50 text-muted-foreground'}
                           `}
                         >
-                          <span className="text-sm font-medium">Unprotected</span>
-                          <span className="text-[10px] text-muted-foreground">Withdrawal</span>
+                          <Heart className={`w-5 h-5 mb-1 ${formData?.sex === 'withdrawal' ? 'fill-secondary-foreground' : ''}`} />
+                          <span className={`text-sm font-medium ${formData?.sex === 'withdrawal' ? '' : 'text-foreground'}`}>Unprotected</span>
+                          <span className="text-[10px] opacity-80">Withdrawal</span>
                         </button>
                         <button 
                           onClick={() => updateField('sex', formData?.sex === 'unprotected' ? 'none' : 'unprotected')}
                           className={`flex flex-col items-center justify-center p-3 rounded-2xl border transition-colors gap-1
-                             ${formData?.sex === 'unprotected' ? 'border-destructive bg-destructive/10' : 'border-border bg-card hover:border-destructive/50'}
+                             ${formData?.sex === 'unprotected' ? 'border-destructive bg-destructive/10 text-destructive' : 'border-border bg-card hover:border-destructive/50 text-muted-foreground'}
                           `}
                         >
-                          <span className="text-sm font-medium">Unprotected</span>
-                          <span className="text-[10px] text-muted-foreground">No Withdrawal</span>
+                          <Heart className={`w-5 h-5 mb-1 ${formData?.sex === 'unprotected' ? 'fill-destructive' : ''}`} />
+                          <span className={`text-sm font-medium ${formData?.sex === 'unprotected' ? '' : 'text-foreground'}`}>Unprotected</span>
+                          <span className="text-[10px] opacity-80">No Withdrawal</span>
                         </button>
                       </div>
                       <div className="grid grid-cols-2 gap-2">
                         <button 
                           onClick={() => updateField('sex', formData?.sex === 'protected' ? 'none' : 'protected')}
-                          className={`flex items-center justify-center p-3 rounded-2xl border transition-colors gap-2
-                             ${formData?.sex === 'protected' ? 'border-primary bg-primary/10' : 'border-border bg-card hover:border-primary/50'}
+                          className={`flex flex-col items-center justify-center p-3 rounded-2xl border transition-colors gap-1
+                             ${formData?.sex === 'protected' ? 'border-primary bg-primary/10 text-primary' : 'border-border bg-card hover:border-primary/50 text-muted-foreground'}
                           `}
                         >
-                          <ShieldCheck className="w-4 h-4" />
-                          <span className="text-sm font-medium">Protected</span>
+                          <ShieldCheck className="w-5 h-5 mb-1" />
+                          <span className={`text-sm font-medium ${formData?.sex === 'protected' ? '' : 'text-foreground'}`}>Protected</span>
+                          <span className="text-[10px] opacity-0">.</span>
                         </button>
                         <button 
                           onClick={() => updateField('sex', formData?.sex === 'other' ? 'none' : 'other')}
-                          className={`flex items-center justify-center p-3 rounded-2xl border transition-colors gap-2
-                             ${formData?.sex === 'other' ? 'border-accent bg-accent/10 text-accent' : 'border-border bg-card hover:border-accent/50'}
+                          className={`flex flex-col items-center justify-center p-3 rounded-2xl border transition-colors gap-1
+                             ${formData?.sex === 'other' ? 'border-accent bg-accent/10 text-accent' : 'border-border bg-card hover:border-accent/50 text-muted-foreground'}
                           `}
                         >
-                          <Sparkles className="w-4 h-4" />
-                          <span className="text-sm font-medium text-foreground">Other</span>
+                          <Sparkles className="w-5 h-5 mb-1" />
+                          <span className={`text-sm font-medium ${formData?.sex === 'other' ? '' : 'text-foreground'}`}>Other</span>
+                          <span className="text-[10px] opacity-0">.</span>
                         </button>
                       </div>
                     </div>
