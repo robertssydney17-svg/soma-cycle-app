@@ -1,4 +1,4 @@
-import { Heart, Droplet, ShieldCheck, Sparkles } from "lucide-react";
+import { Heart, Droplet, ShieldCheck, ShieldHalf, Sparkles } from "lucide-react";
 import { useState, useRef, useEffect, useMemo } from "react";
 import { useAppStore } from "@/lib/store";
 import { format } from "date-fns";
@@ -153,7 +153,7 @@ export default function Calendar() {
                         {isBleeding && <Droplet className="w-2.5 h-2.5 text-destructive fill-destructive" />}
                         {hadSex && (
                           sexType === 'unprotected' ? <Heart className="w-2.5 h-2.5 text-destructive fill-destructive" /> :
-                          sexType === 'withdrawal' ? <Heart className="w-2.5 h-2.5 text-secondary-foreground fill-secondary-foreground" /> :
+                          sexType === 'withdrawal' ? <ShieldHalf className="w-2.5 h-2.5 text-secondary-foreground fill-secondary-foreground" /> :
                           sexType === 'protected' ? <ShieldCheck className="w-2.5 h-2.5 text-foreground/70" /> :
                           sexType === 'other' ? <Sparkles className="w-2.5 h-2.5 text-accent" /> :
                           <Heart className="w-2.5 h-2.5 text-secondary-foreground fill-secondary-foreground" />

@@ -1,6 +1,6 @@
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerDescription } from "@/components/ui/drawer";
 import { Button } from "@/components/ui/button";
-import { Droplet, Thermometer, Sun, Target, Heart, BedDouble, Pill, Frown, Coffee, Dumbbell, Smile, ShieldCheck, Sparkles, Waves, Droplets } from "lucide-react";
+import { Droplet, Thermometer, Sun, Target, Heart, BedDouble, Pill, Frown, Coffee, Dumbbell, Smile, ShieldCheck, ShieldHalf, Sparkles, Waves, Droplets } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useAppStore } from "@/lib/store";
 import { format, parseISO } from "date-fns";
@@ -300,17 +300,17 @@ export default function QuickLogDrawer() {
                         <button 
                           onClick={() => updateField('sex', formData?.sex === 'withdrawal' ? 'none' : 'withdrawal')}
                           className={`flex flex-col items-center justify-center p-3 rounded-2xl border transition-colors gap-1
-                            ${formData?.sex === 'withdrawal' ? 'border-secondary-foreground bg-secondary/10 text-secondary-foreground' : 'border-border bg-card hover:border-secondary-foreground/50 text-muted-foreground'}
+                            ${formData?.sex === 'withdrawal' ? 'border-secondary-foreground bg-secondary/10 text-secondary-foreground' : 'border-border bg-card hover:border-secondary-foreground/50 text-secondary-foreground/60'}
                           `}
                         >
-                          <Heart className={`w-5 h-5 mb-1 ${formData?.sex === 'withdrawal' ? 'fill-secondary-foreground' : ''}`} />
+                          <ShieldHalf className={`w-5 h-5 mb-1 ${formData?.sex === 'withdrawal' ? 'fill-secondary-foreground' : ''}`} />
                           <span className={`text-sm font-medium ${formData?.sex === 'withdrawal' ? '' : 'text-foreground'}`}>Unprotected</span>
                           <span className="text-[10px] opacity-80">Withdrawal</span>
                         </button>
                         <button 
                           onClick={() => updateField('sex', formData?.sex === 'unprotected' ? 'none' : 'unprotected')}
                           className={`flex flex-col items-center justify-center p-3 rounded-2xl border transition-colors gap-1
-                             ${formData?.sex === 'unprotected' ? 'border-destructive bg-destructive/10 text-destructive' : 'border-border bg-card hover:border-destructive/50 text-muted-foreground'}
+                             ${formData?.sex === 'unprotected' ? 'border-destructive bg-destructive/10 text-destructive' : 'border-border bg-card hover:border-destructive/50 text-destructive/60'}
                           `}
                         >
                           <Heart className={`w-5 h-5 mb-1 ${formData?.sex === 'unprotected' ? 'fill-destructive' : ''}`} />

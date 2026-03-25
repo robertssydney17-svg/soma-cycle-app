@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Droplet, Droplets, Heart, ChevronDown, Check, ShieldCheck, Sparkles, CopyPlus, History, Maximize2, Waves, MoreVertical, Sun } from "lucide-react";
+import { Droplet, Droplets, Heart, ChevronDown, Check, ShieldCheck, ShieldHalf, Sparkles, CopyPlus, History, Maximize2, Waves, MoreVertical, Sun } from "lucide-react";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, ResponsiveContainer, ReferenceArea } from "recharts";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetTrigger } from "@/components/ui/sheet";
 import { useAppStore } from "@/lib/store";
@@ -150,7 +150,7 @@ export default function Charts() {
       case "Unprotected-NoWithdrawal": 
         return <Heart className="w-3.5 h-3.5 text-destructive fill-destructive" />;
       case "Unprotected-Withdrawal": 
-        return <Heart className="w-3.5 h-3.5 text-secondary-foreground fill-secondary-foreground" />;
+        return <ShieldHalf className="w-3.5 h-3.5 text-secondary-foreground fill-secondary-foreground" />;
       case "Protected": 
         return <ShieldCheck className="w-4 h-4 text-foreground/70" />;
       case "Other": 
@@ -335,7 +335,7 @@ export default function Charts() {
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
               <span className="text-foreground/70 w-full mb-0.5">Sex:</span>
               <span className="flex items-center gap-1"><Heart className="w-2.5 h-2.5 text-destructive fill-destructive" /> Unprotected (No Withdrawal)</span>
-              <span className="flex items-center gap-1"><Heart className="w-2.5 h-2.5 text-secondary-foreground fill-secondary-foreground" /> Unprotected (Withdrawal)</span>
+              <span className="flex items-center gap-1"><ShieldHalf className="w-2.5 h-2.5 text-secondary-foreground fill-secondary-foreground" /> Unprotected (Withdrawal)</span>
               <span className="flex items-center gap-1"><ShieldCheck className="w-2.5 h-2.5 text-foreground/70" /> Protected</span>
               <span className="flex items-center gap-1"><Sparkles className="w-2.5 h-2.5 text-accent" /> Other</span>
             </div>
