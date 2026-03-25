@@ -300,20 +300,20 @@ export default function QuickLogDrawer() {
                         <button 
                           onClick={() => updateField('sex', formData?.sex === 'withdrawal' ? 'none' : 'withdrawal')}
                           className={`flex flex-col items-center justify-center p-3 rounded-2xl border transition-colors gap-1
-                            ${formData?.sex === 'withdrawal' ? 'border-secondary-foreground bg-secondary/10 text-secondary-foreground' : 'border-border bg-card hover:border-secondary-foreground/50 text-secondary-foreground/60'}
+                            ${formData?.sex === 'withdrawal' ? 'border-[#8B5A2B] bg-[#8B5A2B]/10 text-[#8B5A2B]' : 'border-border bg-card hover:border-[#8B5A2B]/50 text-foreground/60'}
                           `}
                         >
-                          <ShieldHalf className={`w-5 h-5 mb-1 ${formData?.sex === 'withdrawal' ? 'fill-secondary-foreground' : ''}`} />
+                          <Heart className={`w-5 h-5 mb-1 ${formData?.sex === 'withdrawal' ? 'fill-[#8B5A2B] text-[#8B5A2B]' : ''}`} />
                           <span className={`text-sm font-medium ${formData?.sex === 'withdrawal' ? '' : 'text-foreground'}`}>Unprotected</span>
                           <span className="text-[10px] opacity-80">Withdrawal</span>
                         </button>
                         <button 
                           onClick={() => updateField('sex', formData?.sex === 'unprotected' ? 'none' : 'unprotected')}
                           className={`flex flex-col items-center justify-center p-3 rounded-2xl border transition-colors gap-1
-                             ${formData?.sex === 'unprotected' ? 'border-destructive bg-destructive/10 text-destructive' : 'border-border bg-card hover:border-destructive/50 text-destructive/60'}
+                             ${formData?.sex === 'unprotected' ? 'border-destructive bg-destructive/10 text-destructive' : 'border-border bg-card hover:border-destructive/50 text-foreground/60'}
                           `}
                         >
-                          <Heart className={`w-5 h-5 mb-1 ${formData?.sex === 'unprotected' ? 'fill-destructive' : ''}`} />
+                          <Heart className={`w-5 h-5 mb-1 ${formData?.sex === 'unprotected' ? 'fill-destructive text-destructive' : ''}`} />
                           <span className={`text-sm font-medium ${formData?.sex === 'unprotected' ? '' : 'text-foreground'}`}>Unprotected</span>
                           <span className="text-[10px] opacity-80">No Withdrawal</span>
                         </button>
