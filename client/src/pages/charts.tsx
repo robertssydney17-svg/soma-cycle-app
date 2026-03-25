@@ -325,15 +325,49 @@ export default function Charts() {
       </div>
 
       {/* Chart Legend (Moved outside of horizontal scroll) */}
-      <div className="mt-2 pt-4 border-t border-border/50 flex flex-col gap-3 pb-2 px-4">
-         <div className="flex flex-wrap gap-x-4 gap-y-2 text-[8px] font-semibold text-muted-foreground uppercase tracking-wider justify-center">
+      <div className="mt-2 pt-4 border-t border-border/50 flex flex-col gap-3 pb-4 px-4 bg-card/50 rounded-t-3xl mx-2 shadow-sm">
+         <div className="flex flex-wrap gap-x-3 gap-y-2 text-[8px] font-semibold text-muted-foreground uppercase tracking-wider justify-center">
             <div className="flex items-center gap-1"><div className="w-2 h-2 rounded-sm bg-destructive/20 border border-destructive/30" /> Period</div>
-            <div className="flex items-center gap-1"><div className="w-2 h-2 rounded-sm bg-primary/20 border border-primary/30" /> Fertile</div>
-            <div className="flex items-center gap-1"><Heart className="w-2.5 h-2.5 text-destructive fill-destructive" /> Unprotected (No Withdrawal)</div>
-            <div className="flex items-center gap-1"><Heart className="w-2.5 h-2.5 text-secondary-foreground fill-secondary-foreground" /> Unprotected (Withdrawal)</div>
-            <div className="flex items-center gap-1"><ShieldCheck className="w-2.5 h-2.5 text-foreground/70" /> Protected</div>
+            <div className="flex items-center gap-1"><div className="w-2 h-2 rounded-sm bg-primary/20 border border-primary/30" /> Fertile Window</div>
          </div>
-         <div className="flex gap-4 text-[8px] font-semibold text-muted-foreground tracking-wider justify-center px-2">
+
+         <div className="grid grid-cols-2 gap-4 text-[8px] font-semibold text-muted-foreground uppercase tracking-wider">
+            {/* Bleed */}
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
+              <span className="text-foreground/70 w-full">Bleed:</span>
+              <span className="flex items-center gap-1"><div className="flex gap-[1px]"><Droplet className="w-2 h-2 text-destructive fill-destructive" /><Droplet className="w-2 h-2 text-destructive fill-destructive" /><Droplet className="w-2 h-2 text-destructive fill-destructive" /></div> Heavy</span>
+              <span className="flex items-center gap-1"><div className="flex gap-[1px]"><Droplet className="w-2 h-2 text-destructive fill-destructive" /><Droplet className="w-2 h-2 text-destructive fill-destructive" /></div> Med</span>
+              <span className="flex items-center gap-1"><Droplet className="w-2 h-2 text-destructive fill-destructive" /> Light</span>
+              <span className="flex items-center gap-1"><Droplet className="w-2 h-2 text-destructive/50 fill-destructive/50" /> Spot</span>
+            </div>
+
+            {/* Mucus */}
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
+              <span className="text-foreground/70 w-full">Mucus:</span>
+              <span className="flex items-center gap-1"><div className="flex -space-x-1"><Droplet className="w-2.5 h-2.5 text-primary fill-primary" /><Droplet className="w-2.5 h-2.5 text-primary fill-primary" /></div> Egg W.</span>
+              <span className="flex items-center gap-1"><Droplet className="w-2.5 h-2.5 text-primary/80 fill-primary/80" /> Wet</span>
+              <span className="flex items-center gap-1"><div className="w-2.5 h-2.5 rounded-sm bg-foreground/30 blur-[1px]" /> Creamy</span>
+              <span className="flex items-center gap-1"><Sun className="w-2.5 h-2.5 text-muted-foreground" /> Dry</span>
+            </div>
+
+            {/* Feel */}
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
+              <span className="text-foreground/70 w-full">Feel:</span>
+              <span className="flex items-center gap-1"><Waves className="w-3 h-3 text-primary stroke-[2.5]" /> Slippery</span>
+              <span className="flex items-center gap-1"><Droplets className="w-2.5 h-2.5 text-foreground/60" /> Moist</span>
+              <span className="flex items-center gap-1"><Sun className="w-2.5 h-2.5 text-muted-foreground" /> Dry</span>
+            </div>
+
+            {/* Sex */}
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
+              <span className="text-foreground/70 w-full">Sex:</span>
+              <span className="flex items-center gap-1"><Heart className="w-2.5 h-2.5 text-destructive fill-destructive" /> UP(No-W)</span>
+              <span className="flex items-center gap-1"><Heart className="w-2.5 h-2.5 text-secondary-foreground fill-secondary-foreground" /> UP(W)</span>
+              <span className="flex items-center gap-1"><ShieldCheck className="w-2.5 h-2.5 text-foreground/70" /> Prot</span>
+            </div>
+         </div>
+
+         <div className="flex gap-4 text-[8px] font-semibold text-muted-foreground tracking-wider justify-center px-2 pt-2 border-t border-border/40">
             <span>Cervix: • Closed / ○ Open</span>
             <span className="flex items-center gap-1">Firm (solid ring) / Soft (dashed ring)</span>
          </div>
