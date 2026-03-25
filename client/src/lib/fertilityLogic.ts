@@ -79,6 +79,8 @@ export function calculateCycleDay(previousDays: DailyLog[], targetDateStr: strin
 
   return differenceInDays(targetDate, parseISO(cycleStartDay.date)) + 1;
 }
+
+export function determineFertilityInsights(previousDays: DailyLog[], todayStr: string): FertilityInsight {
   const todayDate = parseISO(todayStr);
   const sortedDays = [...previousDays].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
   
