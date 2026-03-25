@@ -20,6 +20,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
 
   const handleOpenLog = () => {
     setSelectedLogDate(format(new Date(), "yyyy-MM-dd"));
+    useAppStore.getState().setFocusedLogSection('all');
     setIsLogOpen(true);
   };
 

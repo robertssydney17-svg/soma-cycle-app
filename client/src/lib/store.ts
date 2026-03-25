@@ -11,6 +11,8 @@ interface AppState {
   setIsLogOpen: (isOpen: boolean) => void;
   selectedLogDate: string;
   setSelectedLogDate: (date: string) => void;
+  focusedLogSection: 'all' | 'temp' | 'mucus' | 'feel' | 'cervix';
+  setFocusedLogSection: (section: 'all' | 'temp' | 'mucus' | 'feel' | 'cervix') => void;
 }
 
 const generateMockLogs = () => {
@@ -56,7 +58,9 @@ export const useAppStore = create<AppState>((set, get) => ({
   },
   
   isLogOpen: false,
-  setIsLogOpen: (isOpen) => set({ isLogOpen: isOpen }),
+  setIsLogOpen: (isOpen) => set({ isLogOpen: isOpen, focusedLogSection: isOpen ? get().focusedLogSection : 'all' }),
   selectedLogDate: format(new Date(), "yyyy-MM-dd"),
   setSelectedLogDate: (date) => set({ selectedLogDate: date }),
+  focusedLogSection: 'all',
+  setFocusedLogSection: (section) => set({ focusedLogSection: section }),
 }));

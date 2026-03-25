@@ -4,6 +4,15 @@ import { determineFertilityInsights, DailyLog } from "@/lib/fertilityLogic";
 import { format, subDays, addDays, parseISO, differenceInDays } from "date-fns";
 import { useAppStore } from "@/lib/store";
 
+const MucusStretchIcon = ({ className }: { className?: string }) => (
+  <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className={className}>
+    <path d="M8 2.5C8 4.5 9.5 6 12 6C14.5 6 16 4.5 16 2.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+    <path d="M8 21.5C8 19.5 9.5 18 12 18C14.5 18 16 19.5 16 21.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+    <path d="M11 6C11 10 10.5 14 11 18" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+    <path d="M13 6C13 10 13.5 14 13 18" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+  </svg>
+);
+
 export default function Today() {
   const logs = useAppStore(state => state.logs);
   const setIsLogOpen = useAppStore(state => state.setIsLogOpen);
@@ -25,6 +34,13 @@ export default function Today() {
 
   const handleDayClick = (dateStr: string) => {
     setSelectedLogDate(dateStr);
+    useAppStore.getState().setFocusedLogSection('all');
+    setIsLogOpen(true);
+  };
+
+  const handleTileClick = (section: 'temp' | 'mucus' | 'feel' | 'cervix') => {
+    setSelectedLogDate(todayStr);
+    useAppStore.getState().setFocusedLogSection(section);
     setIsLogOpen(true);
   };
 
@@ -32,7 +48,7 @@ export default function Today() {
   const renderMucusIcon = () => {
     switch(todayLog.cervicalMucus) {
       case "eggwhite": 
-        return <div className="flex -space-x-1"><Droplet className="w-6 h-6 text-primary fill-primary" /><Droplet className="w-6 h-6 text-primary fill-primary" /></div>;
+        return <MucusStretchIcon className="w-6 h-6 text-primary" />;
       case "wet": 
         return <Droplet className="w-6 h-6 text-primary/80 fill-primary/80" />;
       case "creamy": 
@@ -40,7 +56,7 @@ export default function Today() {
       case "dry": 
         return <Sun className="w-6 h-6 text-muted-foreground" />;
       default: 
-        return <Droplet className="w-6 h-6 text-muted-foreground/30" />;
+        return <MucusStretchIcon className="w-6 h-6 text-muted-foreground/30" />;
     }
   };
 
@@ -100,7 +116,7 @@ export default function Today() {
       <section className="grid grid-cols-2 gap-4">
         {/* Temp */}
         <button 
-          onClick={() => handleDayClick(todayStr)}
+          onClick={() => handleTileClick('temp')}
           className="bg-card p-4 rounded-3xl border border-border/60 shadow-sm flex flex-col items-center justify-center text-center gap-2 aspect-square relative overflow-hidden group hover:border-primary/50 transition-colors"
         >
           <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
@@ -115,7 +131,7 @@ export default function Today() {
 
         {/* Cervical Mucus */}
         <button 
-          onClick={() => handleDayClick(todayStr)}
+          onClick={() => handleTileClick('mucus')}
           className="bg-card p-4 rounded-3xl border border-border/60 shadow-sm flex flex-col items-center justify-center text-center gap-2 aspect-square relative overflow-hidden group hover:border-primary/50 transition-colors"
         >
           <div className="absolute inset-0 bg-gradient-to-br from-primary/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
@@ -130,7 +146,7 @@ export default function Today() {
 
         {/* Sensation / Vaginal Feel */}
         <button 
-          onClick={() => handleDayClick(todayStr)}
+          onClick={() => handleTileClick('feel')}
           className="bg-card p-4 rounded-3xl border border-border/60 shadow-sm flex flex-col items-center justify-center text-center gap-2 aspect-square relative overflow-hidden group hover:border-primary/50 transition-colors"
         >
           <div className="absolute inset-0 bg-gradient-to-br from-secondary/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
@@ -146,7 +162,7 @@ export default function Today() {
 
         {/* Cervix */}
         <button 
-          onClick={() => handleDayClick(todayStr)}
+          onClick={() => handleTileClick('cervix')}
           className="bg-card p-4 rounded-3xl border border-border/60 shadow-sm flex flex-col items-center justify-center text-center gap-1 aspect-square relative overflow-hidden group hover:border-primary/50 transition-colors"
         >
           <div className="absolute inset-0 bg-gradient-to-br from-primary/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />

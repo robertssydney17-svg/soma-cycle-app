@@ -6,6 +6,15 @@ import { useAppStore } from "@/lib/store";
 import { format, parseISO } from "date-fns";
 import { CervicalMucus } from "@/lib/fertilityLogic";
 
+const MucusStretchIcon = ({ className }: { className?: string }) => (
+  <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className={className}>
+    <path d="M8 2.5C8 4.5 9.5 6 12 6C14.5 6 16 4.5 16 2.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+    <path d="M8 21.5C8 19.5 9.5 18 12 18C14.5 18 16 19.5 16 21.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+    <path d="M11 6C11 10 10.5 14 11 18" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+    <path d="M13 6C13 10 13.5 14 13 18" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+  </svg>
+);
+
 export default function QuickLogDrawer() {
   const [activeTab, setActiveTab] = useState<'core' | 'optional'>('core');
   
@@ -14,6 +23,7 @@ export default function QuickLogDrawer() {
   const selectedLogDate = useAppStore(state => state.selectedLogDate);
   const logs = useAppStore(state => state.logs);
   const setLog = useAppStore(state => state.setLog);
+  const focusedSection = useAppStore(state => state.focusedLogSection);
 
   // Local state for the form, initialized from store when opened
   const [formData, setFormData] = useState(logs[selectedLogDate]);
@@ -27,8 +37,12 @@ export default function QuickLogDrawer() {
         symptoms: [], 
         sex: "none" 
       });
+      // Ensure we are on core tab if a specific core section is focused
+      if (focusedSection !== 'all') {
+        setActiveTab('core');
+      }
     }
-  }, [open, selectedLogDate, logs]);
+  }, [open, selectedLogDate, logs, focusedSection]);
 
   const handleSave = () => {
     setLog(selectedLogDate, formData);
@@ -45,23 +59,30 @@ export default function QuickLogDrawer() {
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent className="h-[92vh] bg-background border-t border-border rounded-t-[2rem] flex flex-col">
         <DrawerHeader className="text-center pb-0 shrink-0">
-          <DrawerTitle className="text-2xl font-serif text-foreground">Quick Log</DrawerTitle>
+          <DrawerTitle className="text-2xl font-serif text-foreground">
+            {focusedSection === 'temp' ? 'Basal Body Temp' : 
+             focusedSection === 'mucus' ? 'Cervical Mucus' : 
+             focusedSection === 'feel' ? 'Vaginal Feel' : 
+             focusedSection === 'cervix' ? 'Cervix' : 'Quick Log'}
+          </DrawerTitle>
           <DrawerDescription>Logging for {formattedDate}</DrawerDescription>
           
-          <div className="flex bg-muted p-1 rounded-full mt-4 max-w-xs mx-auto">
-            <button 
-              className={`flex-1 text-xs font-medium py-2 rounded-full transition-all ${activeTab === 'core' ? 'bg-background shadow-sm text-foreground' : 'text-muted-foreground'}`}
-              onClick={() => setActiveTab('core')}
-            >
-              Core Signs
-            </button>
-            <button 
-              className={`flex-1 text-xs font-medium py-2 rounded-full transition-all ${activeTab === 'optional' ? 'bg-background shadow-sm text-foreground' : 'text-muted-foreground'}`}
-              onClick={() => setActiveTab('optional')}
-            >
-              More Details
-            </button>
-          </div>
+          {focusedSection === 'all' && (
+            <div className="flex bg-muted p-1 rounded-full mt-4 max-w-xs mx-auto">
+              <button 
+                className={`flex-1 text-xs font-medium py-2 rounded-full transition-all ${activeTab === 'core' ? 'bg-background shadow-sm text-foreground' : 'text-muted-foreground'}`}
+                onClick={() => setActiveTab('core')}
+              >
+                Core Signs
+              </button>
+              <button 
+                className={`flex-1 text-xs font-medium py-2 rounded-full transition-all ${activeTab === 'optional' ? 'bg-background shadow-sm text-foreground' : 'text-muted-foreground'}`}
+                onClick={() => setActiveTab('optional')}
+              >
+                More Details
+              </button>
+            </div>
+          )}
         </DrawerHeader>
         
         <div className="p-4 space-y-8 overflow-y-auto hide-scrollbar pb-32 flex-1 mt-4">
@@ -69,141 +90,225 @@ export default function QuickLogDrawer() {
           {activeTab === 'core' ? (
             <>
               {/* Temperature */}
-              <section className="space-y-3">
-                <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-widest px-1 flex justify-between">
-                  <span>Basal Body Temp</span>
-                  <span className="text-primary font-normal">Auto-sync active</span>
-                </h3>
-                <div className="flex items-center gap-3 bg-card p-4 rounded-3xl shadow-sm border border-border/50">
-                  <div className="bg-primary/10 p-3 rounded-full text-primary">
-                    <Thermometer className="w-6 h-6" />
+              {(focusedSection === 'all' || focusedSection === 'temp') && (
+                <section className="space-y-3">
+                  {focusedSection === 'all' && (
+                    <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-widest px-1 flex justify-between">
+                      <span>Basal Body Temp</span>
+                      <span className="text-primary font-normal">Auto-sync active</span>
+                    </h3>
+                  )}
+                  <div className="flex items-center gap-3 bg-card p-4 rounded-3xl shadow-sm border border-border/50">
+                    <div className="bg-primary/10 p-3 rounded-full text-primary">
+                      <Thermometer className="w-6 h-6" />
+                    </div>
+                    <input 
+                      type="number" 
+                      value={formData?.temperature || ''}
+                      onChange={(e) => updateField('temperature', parseFloat(e.target.value))}
+                      placeholder="36.50" 
+                      step="0.01"
+                      className="text-4xl font-serif bg-transparent border-none outline-none w-full text-foreground placeholder:text-muted-foreground/30 focus:ring-0"
+                      autoFocus={focusedSection === 'temp'}
+                    />
+                    <span className="text-xl text-muted-foreground font-medium">°C</span>
                   </div>
-                  <input 
-                    type="number" 
-                    value={formData?.temperature || ''}
-                    onChange={(e) => updateField('temperature', parseFloat(e.target.value))}
-                    placeholder="36.50" 
-                    step="0.01"
-                    className="text-4xl font-serif bg-transparent border-none outline-none w-32 text-foreground placeholder:text-muted-foreground/30 focus:ring-0"
-                  />
-                  <span className="text-xl text-muted-foreground font-medium">°C</span>
-                </div>
-              </section>
+                </section>
+              )}
 
               {/* Cervical Mucus */}
-              <section className="space-y-3">
-                <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-widest px-1">Cervical Mucus</h3>
-                <div className="grid grid-cols-4 gap-2">
-                  {[
-                    { label: "Dry", value: "dry", icon: () => <Sun className="w-5 h-5 text-muted-foreground" />, color: "bg-muted" },
-                    { label: "Creamy", value: "creamy", icon: () => <div className="w-5 h-5 rounded-sm bg-foreground/30 blur-[1px] mx-auto" />, color: "bg-card" },
-                    { label: "Wet", value: "wet", icon: () => <Droplet className="w-5 h-5 text-primary/80 fill-primary/80 mx-auto" />, color: "bg-card" },
-                    { label: "Egg White", value: "eggwhite", icon: () => <div className="flex -space-x-1 justify-center"><Droplet className="w-5 h-5 text-primary fill-primary" /><Droplet className="w-5 h-5 text-primary fill-primary" /></div>, color: "bg-card" }
-                  ].map((type) => {
-                    const isSelected = formData?.cervicalMucus === type.value;
-                    return (
-                      <button 
-                        key={type.label} 
-                        onClick={() => updateField('cervicalMucus', isSelected ? null : type.value)}
-                        className={`flex flex-col items-center justify-center gap-2 p-3 rounded-2xl border transition-colors aspect-square
-                          ${isSelected ? 'border-primary bg-primary/5' : 'border-border/50 hover:border-primary/50 bg-card'}
-                        `}
-                      >
-                        <div className="flex items-center justify-center h-8 w-full">
-                           <type.icon />
-                        </div>
-                        <span className={`text-[10px] font-medium text-center leading-tight ${isSelected ? 'text-primary' : 'text-foreground'}`}>{type.label}</span>
-                      </button>
-                    )
-                  })}
-                </div>
-              </section>
-
-              {/* Vaginal Feel / Sensation */}
-              <section className="space-y-3">
-                <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-widest px-1">Vaginal Feel</h3>
-                <div className="flex gap-2">
-                  {[
-                    { label: 'Dry', value: 'dry', icon: Sun },
-                    { label: 'Moist', value: 'moist', icon: Droplets },
-                    { label: 'Slippery', value: 'slippery', icon: Waves }
-                  ].map((s) => {
-                     const isSelected = formData?.sensation === s.value;
-                     return (
+              {(focusedSection === 'all' || focusedSection === 'mucus') && (
+                <section className="space-y-3">
+                  {focusedSection === 'all' && (
+                    <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-widest px-1">Cervical Mucus</h3>
+                  )}
+                  <div className="grid grid-cols-4 gap-2">
+                    {[
+                      { label: "Dry", value: "dry", icon: () => <Sun className="w-6 h-6 text-muted-foreground" />, color: "bg-muted" },
+                      { label: "Creamy", value: "creamy", icon: () => <div className="w-6 h-6 rounded-sm bg-foreground/30 blur-[1px] mx-auto" />, color: "bg-card" },
+                      { label: "Wet", value: "wet", icon: () => <Droplet className="w-6 h-6 text-primary/80 fill-primary/80 mx-auto" />, color: "bg-card" },
+                      { label: "Egg White", value: "eggwhite", icon: () => <MucusStretchIcon className="w-6 h-6 text-primary" />, color: "bg-card" }
+                    ].map((type) => {
+                      const isSelected = formData?.cervicalMucus === type.value;
+                      return (
                         <button 
-                          key={s.label} 
-                          onClick={() => updateField('sensation', isSelected ? null : s.value)}
-                          className={`flex-1 py-3 rounded-2xl border flex items-center justify-center gap-2 text-sm font-medium transition-colors
-                            ${isSelected ? 'bg-primary text-primary-foreground border-primary' : 'border-border bg-card hover:border-primary/50'}
+                          key={type.label} 
+                          onClick={() => updateField('cervicalMucus', isSelected ? null : type.value)}
+                          className={`flex flex-col items-center justify-center gap-3 p-4 rounded-3xl border transition-all aspect-square
+                            ${isSelected ? 'border-primary bg-primary/10 shadow-sm scale-105' : 'border-border/50 hover:border-primary/50 bg-card'}
                           `}
                         >
-                          <s.icon className={`w-4 h-4 ${isSelected ? 'text-primary-foreground' : (s.value === 'slippery' ? 'text-primary' : 'text-muted-foreground')}`} />
-                          {s.label}
+                          <div className="flex items-center justify-center h-10 w-full">
+                             <type.icon />
+                          </div>
+                          <span className={`text-xs font-bold text-center leading-tight ${isSelected ? 'text-primary' : 'text-foreground'}`}>{type.label}</span>
                         </button>
-                     )
-                  })}
-                </div>
-              </section>
-
-              {/* Tags */}
-              <section className="space-y-3">
-                <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-widest px-1">Tags</h3>
-                <div className="flex flex-wrap gap-2">
-                  <button className="flex items-center gap-2 px-4 py-2 rounded-full border border-border bg-card text-xs font-medium hover:bg-muted transition-colors">
-                    <BedDouble className="w-3.5 h-3.5" /> Poor Sleep
-                  </button>
-                  <button className="flex items-center gap-2 px-4 py-2 rounded-full border border-border bg-card text-xs font-medium hover:bg-muted transition-colors">
-                    <Pill className="w-3.5 h-3.5" /> Sick
-                  </button>
-                  <button className="flex items-center gap-2 px-4 py-2 rounded-full border border-border bg-card text-xs font-medium hover:bg-muted transition-colors">
-                    <Frown className="w-3.5 h-3.5" /> Hungover
-                  </button>
-                </div>
-              </section>
-
-              {/* Main Log: Intimacy / Sex */}
-              <section className="space-y-3 pt-4 border-t border-border">
-                <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-widest px-1 flex items-center gap-2">
-                  <Heart className="w-4 h-4 text-secondary-foreground" /> Intimacy & Sex
-                </h3>
-                <div className="space-y-2">
-                  <div className="grid grid-cols-2 gap-2">
-                    <button 
-                      onClick={() => updateField('sex', formData?.sex === 'withdrawal' ? 'none' : 'withdrawal')}
-                      className={`flex flex-col items-center justify-center p-3 rounded-2xl border transition-colors gap-1
-                        ${formData?.sex === 'withdrawal' ? 'border-secondary-foreground bg-secondary/10' : 'border-border bg-card hover:border-secondary-foreground/50'}
-                      `}
-                    >
-                      <span className="text-sm font-medium">Unprotected</span>
-                      <span className="text-[10px] text-muted-foreground">Withdrawal</span>
-                    </button>
-                    <button 
-                      onClick={() => updateField('sex', formData?.sex === 'unprotected' ? 'none' : 'unprotected')}
-                      className={`flex flex-col items-center justify-center p-3 rounded-2xl border transition-colors gap-1
-                         ${formData?.sex === 'unprotected' ? 'border-destructive bg-destructive/10' : 'border-border bg-card hover:border-destructive/50'}
-                      `}
-                    >
-                      <span className="text-sm font-medium">Unprotected</span>
-                      <span className="text-[10px] text-muted-foreground">No Withdrawal</span>
-                    </button>
+                      )
+                    })}
                   </div>
-                  <div className="grid grid-cols-2 gap-2">
-                    <button 
-                      onClick={() => updateField('sex', formData?.sex === 'protected' ? 'none' : 'protected')}
-                      className={`flex items-center justify-center p-3 rounded-2xl border transition-colors gap-2
-                         ${formData?.sex === 'protected' ? 'border-primary bg-primary/10' : 'border-border bg-card hover:border-primary/50'}
-                      `}
-                    >
-                      <ShieldCheck className="w-4 h-4" />
-                      <span className="text-sm font-medium">Protected</span>
-                    </button>
-                    <button className="flex items-center justify-center p-3 rounded-2xl border border-border bg-card hover:border-secondary hover:bg-secondary/10 transition-colors gap-2">
-                      <Activity className="w-4 h-4" />
-                      <span className="text-sm font-medium">Other</span>
-                    </button>
+                </section>
+              )}
+
+              {/* Vaginal Feel / Sensation */}
+              {(focusedSection === 'all' || focusedSection === 'feel') && (
+                <section className="space-y-3">
+                  {focusedSection === 'all' && (
+                    <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-widest px-1">Vaginal Feel</h3>
+                  )}
+                  <div className="flex flex-col gap-3">
+                    {[
+                      { label: 'Dry', value: 'dry', icon: Sun },
+                      { label: 'Moist', value: 'moist', icon: Droplets },
+                      { label: 'Slippery', value: 'slippery', icon: Waves }
+                    ].map((s) => {
+                       const isSelected = formData?.sensation === s.value;
+                       return (
+                          <button 
+                            key={s.label} 
+                            onClick={() => updateField('sensation', isSelected ? null : s.value)}
+                            className={`w-full py-4 rounded-3xl border flex items-center justify-center gap-3 text-lg font-medium transition-all
+                              ${isSelected ? 'bg-primary text-primary-foreground border-primary shadow-sm scale-[1.02]' : 'border-border bg-card hover:border-primary/50'}
+                            `}
+                          >
+                            <s.icon className={`w-6 h-6 ${isSelected ? 'text-primary-foreground' : (s.value === 'slippery' ? 'text-primary' : 'text-muted-foreground')}`} />
+                            {s.label}
+                          </button>
+                       )
+                    })}
                   </div>
-                </div>
-              </section>
+                </section>
+              )}
+
+              {/* Cervical Position (Tactile) */}
+              {(focusedSection === 'all' || focusedSection === 'cervix') && (
+                <section className="space-y-3">
+                  {focusedSection === 'all' && (
+                    <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-widest px-1">Cervix</h3>
+                  )}
+                  <div className="space-y-3">
+                    <div className="bg-card rounded-3xl border border-border p-5 shadow-sm">
+                      <p className="text-xs text-muted-foreground uppercase mb-3 font-semibold tracking-wider">Position</p>
+                      <div className="flex gap-2">
+                        {['Low', 'Medium', 'High'].map(p => {
+                           const val = p.toLowerCase();
+                           const isSelected = formData?.cervicalPosition?.height === val;
+                           return (
+                             <button 
+                               key={p} 
+                               onClick={() => updateField('cervicalPosition', { ...(formData?.cervicalPosition || {}), height: val })}
+                               className={`flex-1 py-3 text-sm rounded-2xl font-medium transition-all ${isSelected ? 'bg-primary text-primary-foreground shadow-md' : 'bg-muted hover:bg-primary/20 hover:text-primary'}`}
+                             >
+                               {p}
+                             </button>
+                           )
+                        })}
+                      </div>
+                    </div>
+                    
+                    <div className="flex gap-3">
+                      <div className="flex-1 bg-card rounded-3xl border border-border p-5 shadow-sm">
+                        <p className="text-xs text-muted-foreground uppercase mb-3 font-semibold tracking-wider">Firmness</p>
+                        <div className="flex flex-col gap-2">
+                          {['Firm', 'Soft'].map(p => {
+                            const val = p.toLowerCase();
+                            const isSelected = formData?.cervicalPosition?.softness === val;
+                            return (
+                              <button 
+                                key={p} 
+                                onClick={() => updateField('cervicalPosition', { ...(formData?.cervicalPosition || {}), softness: val })}
+                                className={`w-full py-3 text-sm rounded-2xl font-medium transition-all ${isSelected ? 'bg-primary text-primary-foreground shadow-md' : 'bg-muted hover:bg-primary/20 hover:text-primary'}`}
+                              >
+                                {p}
+                              </button>
+                            )
+                          })}
+                        </div>
+                      </div>
+                      <div className="flex-1 bg-card rounded-3xl border border-border p-5 shadow-sm">
+                        <p className="text-xs text-muted-foreground uppercase mb-3 font-semibold tracking-wider">Openness</p>
+                        <div className="flex flex-col gap-2">
+                          {['Closed', 'Open'].map(p => {
+                            const val = p.toLowerCase();
+                            const isSelected = formData?.cervicalPosition?.openness === val;
+                            return (
+                              <button 
+                                key={p} 
+                                onClick={() => updateField('cervicalPosition', { ...(formData?.cervicalPosition || {}), openness: val })}
+                                className={`w-full py-3 text-sm rounded-2xl font-medium transition-all ${isSelected ? 'bg-primary text-primary-foreground shadow-md' : 'bg-muted hover:bg-primary/20 hover:text-primary'}`}
+                              >
+                                {p}
+                              </button>
+                            )
+                          })}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+              )}
+
+              {/* Tags & Sex (Only show in 'all' view) */}
+              {focusedSection === 'all' && (
+                <>
+                  <section className="space-y-3">
+                    <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-widest px-1">Tags</h3>
+                    <div className="flex flex-wrap gap-2">
+                      <button className="flex items-center gap-2 px-4 py-2 rounded-full border border-border bg-card text-xs font-medium hover:bg-muted transition-colors">
+                        <BedDouble className="w-3.5 h-3.5" /> Poor Sleep
+                      </button>
+                      <button className="flex items-center gap-2 px-4 py-2 rounded-full border border-border bg-card text-xs font-medium hover:bg-muted transition-colors">
+                        <Pill className="w-3.5 h-3.5" /> Sick
+                      </button>
+                      <button className="flex items-center gap-2 px-4 py-2 rounded-full border border-border bg-card text-xs font-medium hover:bg-muted transition-colors">
+                        <Frown className="w-3.5 h-3.5" /> Hungover
+                      </button>
+                    </div>
+                  </section>
+
+                  <section className="space-y-3 pt-4 border-t border-border">
+                    <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-widest px-1 flex items-center gap-2">
+                      <Heart className="w-4 h-4 text-secondary-foreground" /> Intimacy & Sex
+                    </h3>
+                    <div className="space-y-2">
+                      <div className="grid grid-cols-2 gap-2">
+                        <button 
+                          onClick={() => updateField('sex', formData?.sex === 'withdrawal' ? 'none' : 'withdrawal')}
+                          className={`flex flex-col items-center justify-center p-3 rounded-2xl border transition-colors gap-1
+                            ${formData?.sex === 'withdrawal' ? 'border-secondary-foreground bg-secondary/10' : 'border-border bg-card hover:border-secondary-foreground/50'}
+                          `}
+                        >
+                          <span className="text-sm font-medium">Unprotected</span>
+                          <span className="text-[10px] text-muted-foreground">Withdrawal</span>
+                        </button>
+                        <button 
+                          onClick={() => updateField('sex', formData?.sex === 'unprotected' ? 'none' : 'unprotected')}
+                          className={`flex flex-col items-center justify-center p-3 rounded-2xl border transition-colors gap-1
+                             ${formData?.sex === 'unprotected' ? 'border-destructive bg-destructive/10' : 'border-border bg-card hover:border-destructive/50'}
+                          `}
+                        >
+                          <span className="text-sm font-medium">Unprotected</span>
+                          <span className="text-[10px] text-muted-foreground">No Withdrawal</span>
+                        </button>
+                      </div>
+                      <div className="grid grid-cols-2 gap-2">
+                        <button 
+                          onClick={() => updateField('sex', formData?.sex === 'protected' ? 'none' : 'protected')}
+                          className={`flex items-center justify-center p-3 rounded-2xl border transition-colors gap-2
+                             ${formData?.sex === 'protected' ? 'border-primary bg-primary/10' : 'border-border bg-card hover:border-primary/50'}
+                          `}
+                        >
+                          <ShieldCheck className="w-4 h-4" />
+                          <span className="text-sm font-medium">Protected</span>
+                        </button>
+                        <button className="flex items-center justify-center p-3 rounded-2xl border border-border bg-card hover:border-secondary hover:bg-secondary/10 transition-colors gap-2">
+                          <Activity className="w-4 h-4" />
+                          <span className="text-sm font-medium">Other</span>
+                        </button>
+                      </div>
+                    </div>
+                  </section>
+                </>
+              )}
             </>
           ) : (
             <>
