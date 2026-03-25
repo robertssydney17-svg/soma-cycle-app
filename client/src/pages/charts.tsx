@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Droplet, Wind, Heart, ChevronDown, Check, ShieldCheck, Activity, CopyPlus, History, Maximize2, Waves, MoreVertical } from "lucide-react";
+import { Droplet, Droplets, Heart, ChevronDown, Check, ShieldCheck, Activity, CopyPlus, History, Maximize2, Waves, MoreVertical } from "lucide-react";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, ResponsiveContainer, ReferenceArea } from "recharts";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetTrigger } from "@/components/ui/sheet";
 
@@ -130,7 +130,7 @@ export default function Charts() {
       case "Slippery": 
         return <Waves className="w-4 h-4 text-primary stroke-[2.5]" />;
       case "Moist": 
-        return <Wind className="w-3.5 h-3.5 text-foreground/60" />;
+        return <Droplets className="w-3.5 h-3.5 text-foreground/60" />;
       case "Dry": 
         return <div className="text-[7px] font-bold text-muted-foreground uppercase tracking-tighter">DRY</div>;
       default: return null;

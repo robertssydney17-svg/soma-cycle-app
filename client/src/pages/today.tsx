@@ -1,4 +1,4 @@
-import { Droplet, Info, Thermometer, Wind, Target } from "lucide-react";
+import { Droplet, Info, Thermometer, Droplets, Target } from "lucide-react";
 
 export default function Today() {
   return (
@@ -60,7 +60,7 @@ export default function Today() {
         <div className="bg-card p-4 rounded-3xl border border-border/60 shadow-sm flex flex-col items-center justify-center text-center gap-2 aspect-square relative overflow-hidden group">
           <div className="absolute inset-0 bg-gradient-to-br from-secondary/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
           <div className="bg-secondary/20 p-3 rounded-full text-foreground mb-1">
-            <Wind className="w-6 h-6" />
+            <Droplets className="w-6 h-6" />
           </div>
           <div>
             <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">Sensation</h3>

@@ -1,6 +1,6 @@
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerDescription } from "@/components/ui/drawer";
 import { Button } from "@/components/ui/button";
-import { Droplet, Thermometer, Wind, Target, Heart, BedDouble, Pill, Frown, Coffee, Dumbbell, Smile, ShieldCheck, Activity } from "lucide-react";
+import { Droplet, Thermometer, Sun, Target, Heart, BedDouble, Pill, Frown, Coffee, Dumbbell, Smile, ShieldCheck, Activity } from "lucide-react";
 import { useState } from "react";
 
 export default function QuickLogDrawer({ 
@@ -64,7 +64,7 @@ export default function QuickLogDrawer({
                 <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-widest px-1">Cervical Mucus</h3>
                 <div className="grid grid-cols-4 gap-2">
                   {[
-                    { label: "Dry", icon: Wind, color: "bg-muted text-muted-foreground" },
+                    { label: "Dry", icon: Sun, color: "bg-muted text-muted-foreground" },
                     { label: "Creamy", icon: Droplet, color: "bg-accent/50 text-foreground" },
                     { label: "Wet", icon: Droplet, color: "bg-primary/20 text-primary" },
                     { label: "Egg White", icon: Target, color: "bg-primary text-primary-foreground" }
