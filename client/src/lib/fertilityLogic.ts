@@ -142,13 +142,46 @@ export function determineFertilityInsights(previousDays: DailyLog[], todayStr: s
 
   // 2. Approaching Period Suggestion
   let approachingPeriodSuggestion: string | null = null;
-  if (estimatedOvulationDate) {
-    const averageLutealLength = 14;
-    const expectedPeriodStart = addDays(parseISO(estimatedOvulationDate), averageLutealLength);
-    const daysUntilPeriod = differenceInDays(expectedPeriodStart, todayDate);
-    
-    if (daysUntilPeriod <= 3 && daysUntilPeriod >= 0 && todayLog.bleeding === "none") {
-      approachingPeriodSuggestion = "Your period may start soon. This is a good time to prepare and check in with how your body feels.";
+  
+  if (phase !== "Menstrual" && phase !== "Luteal") {
+    let lastFertileMucusDate: string | null = null;
+    const allFertileMucusDays = sortedDays.filter(log => log.cervicalMucus === "wet" || log.cervicalMucus === "eggwhite");
+    if (allFertileMucusDays.length > 0) {
+      lastFertileMucusDate = allFertileMucusDays[allFertileMucusDays.length - 1].date;
+    }
+
+    let firstConfirmedTempRiseDate: string | null = null;
+    for (let i = sortedDays.length - 3; i >= 6; i--) {
+      const shiftDay = sortedDays[i];
+      const dayPlus1 = sortedDays[i + 1];
+      const dayPlus2 = sortedDays[i + 2];
+      
+      if (shiftDay.temperature !== undefined && dayPlus1.temperature !== undefined && dayPlus2.temperature !== undefined) {
+        const prev6Temps = sortedDays.slice(i - 6, i).map(l => l.temperature).filter((t): t is number => t !== undefined);
+        if (prev6Temps.length > 0) {
+          const prev6High = Math.max(...prev6Temps);
+          if (shiftDay.temperature > prev6High && dayPlus1.temperature > prev6High && dayPlus2.temperature > prev6High) {
+            firstConfirmedTempRiseDate = shiftDay.date;
+            break;
+          }
+        }
+      }
+    }
+
+    let estimatedOvDateStr = firstConfirmedTempRiseDate || lastFertileMucusDate;
+    if (firstConfirmedTempRiseDate && lastFertileMucusDate) {
+      estimatedOvDateStr = isAfter(parseISO(firstConfirmedTempRiseDate), parseISO(lastFertileMucusDate)) 
+        ? firstConfirmedTempRiseDate 
+        : lastFertileMucusDate;
+    }
+
+    if (estimatedOvDateStr) {
+      const expectedPeriodStart = addDays(parseISO(estimatedOvDateStr), 14);
+      const daysUntilPeriod = differenceInDays(expectedPeriodStart, todayDate);
+      
+      if (daysUntilPeriod <= 3 && daysUntilPeriod >= 0) {
+        approachingPeriodSuggestion = "Your period may start soon. This is a good time to prepare and check in with how your body feels.";
+      }
     }
   }
 
