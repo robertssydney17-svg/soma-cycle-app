@@ -365,11 +365,15 @@ export default function Charts() {
               <span className="flex items-center gap-1"><Heart className="w-2.5 h-2.5 text-secondary-foreground fill-secondary-foreground" /> Unprotected (Withdrawal)</span>
               <span className="flex items-center gap-1"><ShieldCheck className="w-2.5 h-2.5 text-foreground/70" /> Protected</span>
             </div>
-         </div>
-
-         <div className="flex gap-4 text-[8px] font-semibold text-muted-foreground tracking-wider justify-center px-2 pt-2 border-t border-border/40">
-            <span>Cervix: • Closed / ○ Open</span>
-            <span className="flex items-center gap-1">Firm (solid ring) / Soft (dashed ring)</span>
+            
+            {/* Cervix */}
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+              <span className="text-foreground/70 w-full mb-0.5">Cervix:</span>
+              <span className="flex items-center gap-1"><div className="w-2.5 h-2.5 rounded-full bg-foreground border border-foreground" /> Closed</span>
+              <span className="flex items-center gap-1"><div className="w-2.5 h-2.5 rounded-full border border-foreground" /> Open</span>
+              <span className="flex items-center gap-1 ml-2"><div className="w-2.5 h-2.5 rounded-full border-[3px] border-foreground" /> Firm</span>
+              <span className="flex items-center gap-1"><div className="w-2.5 h-2.5 rounded-full border border-foreground/30 border-dashed" /> Soft</span>
+            </div>
          </div>
       </div>
 
