@@ -5,15 +5,7 @@ import { useState, useEffect } from "react";
 import { useAppStore } from "@/lib/store";
 import { format, parseISO } from "date-fns";
 import { CervicalMucus } from "@/lib/fertilityLogic";
-
-const MucusStretchIcon = ({ className }: { className?: string }) => (
-  <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className={className}>
-    <path d="M8 2.5C8 4.5 9.5 6 12 6C14.5 6 16 4.5 16 2.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-    <path d="M8 21.5C8 19.5 9.5 18 12 18C14.5 18 16 19.5 16 21.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-    <path d="M11 6C11 10 10.5 14 11 18" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
-    <path d="M13 6C13 10 13.5 14 13 18" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
-  </svg>
-);
+import { MucusStretchIcon } from "@/components/Icons";
 
 export default function QuickLogDrawer() {
   const [activeTab, setActiveTab] = useState<'core' | 'optional'>('core');
