@@ -234,7 +234,7 @@ export default function Charts() {
             <div className="w-14 shrink-0 flex flex-col justify-between py-2 text-[9px] text-muted-foreground font-semibold uppercase tracking-wider text-right pr-2">
               <span className="flex-1 flex items-center justify-end">Bleed</span>
               <span className="flex-1 flex items-center justify-end">Mucus</span>
-              <span className="flex-1 flex items-center justify-end">Sens</span>
+              <span className="flex-1 flex items-center justify-end">Feel</span>
               <span className="flex-1 flex items-center justify-end">Cervix</span>
               <span className="flex-1 flex items-center justify-end">Sex</span>
             </div>
@@ -324,12 +324,12 @@ export default function Charts() {
 
           {/* Chart Legend (Moved here) */}
           <div className="mt-4 pt-4 border-t border-border/50 flex flex-col gap-2 pb-2">
-             <div className="flex flex-wrap gap-x-3 gap-y-2 text-[8px] font-semibold text-muted-foreground uppercase tracking-wider justify-between px-2">
+             <div className="flex flex-wrap gap-x-4 gap-y-2 text-[8px] font-semibold text-muted-foreground uppercase tracking-wider justify-between px-2">
                 <div className="flex items-center gap-1"><div className="w-2 h-2 rounded-sm bg-destructive/20 border border-destructive/30" /> Period</div>
                 <div className="flex items-center gap-1"><div className="w-2 h-2 rounded-sm bg-primary/20 border border-primary/30" /> Fertile</div>
-                <div className="flex items-center gap-1"><Heart className="w-2.5 h-2.5 text-destructive fill-destructive" /> UP(No-W)</div>
-                <div className="flex items-center gap-1"><Heart className="w-2.5 h-2.5 text-secondary-foreground fill-secondary-foreground" /> UP(W)</div>
-                <div className="flex items-center gap-1"><ShieldCheck className="w-2.5 h-2.5 text-foreground/70" /> Prot</div>
+                <div className="flex items-center gap-1"><Heart className="w-2.5 h-2.5 text-destructive fill-destructive" /> Unprotected (No Withdrawal)</div>
+                <div className="flex items-center gap-1"><Heart className="w-2.5 h-2.5 text-secondary-foreground fill-secondary-foreground" /> Unprotected (Withdrawal)</div>
+                <div className="flex items-center gap-1"><ShieldCheck className="w-2.5 h-2.5 text-foreground/70" /> Protected</div>
              </div>
              <div className="flex gap-4 text-[8px] font-semibold text-muted-foreground tracking-wider justify-center px-2">
                 <span>Cervix: • Closed / ○ Open</span>
