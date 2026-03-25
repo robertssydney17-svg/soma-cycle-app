@@ -1,6 +1,6 @@
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerDescription } from "@/components/ui/drawer";
 import { Button } from "@/components/ui/button";
-import { Droplet, Thermometer, Wind, Target, Heart, BedDouble, Pill, Frown, Coffee, Cigarette, Activity, Smile, Dumbbell, AlignCenterVertical, ShieldAlert, ShieldCheck } from "lucide-react";
+import { Droplet, Thermometer, Wind, Target, Heart, BedDouble, Pill, Frown, Coffee, Dumbbell, Smile, ShieldCheck, Activity } from "lucide-react";
 import { useState } from "react";
 
 export default function QuickLogDrawer({ 
@@ -14,7 +14,7 @@ export default function QuickLogDrawer({
 
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
-      <DrawerContent className="h-[90vh] bg-background border-t border-border rounded-t-[2rem] flex flex-col">
+      <DrawerContent className="h-[92vh] bg-background border-t border-border rounded-t-[2rem] flex flex-col">
         <DrawerHeader className="text-center pb-0 shrink-0">
           <DrawerTitle className="text-2xl font-serif text-foreground">Quick Log</DrawerTitle>
           <DrawerDescription>Track your signs in under 10 seconds.</DrawerDescription>
@@ -35,7 +35,7 @@ export default function QuickLogDrawer({
           </div>
         </DrawerHeader>
         
-        <div className="p-4 space-y-8 overflow-y-auto hide-scrollbar pb-24 flex-1 mt-4">
+        <div className="p-4 space-y-8 overflow-y-auto hide-scrollbar pb-32 flex-1 mt-4">
           
           {activeTab === 'core' ? (
             <>
@@ -51,11 +51,11 @@ export default function QuickLogDrawer({
                   </div>
                   <input 
                     type="number" 
-                    placeholder="97.8" 
-                    step="0.1"
+                    placeholder="36.50" 
+                    step="0.01"
                     className="text-4xl font-serif bg-transparent border-none outline-none w-32 text-foreground placeholder:text-muted-foreground/30 focus:ring-0"
                   />
-                  <span className="text-xl text-muted-foreground font-medium">°F</span>
+                  <span className="text-xl text-muted-foreground font-medium">°C</span>
                 </div>
               </section>
 
@@ -99,7 +99,7 @@ export default function QuickLogDrawer({
                     <div className="flex-1 bg-card rounded-2xl border border-border p-3">
                       <p className="text-[10px] text-muted-foreground uppercase mb-2 font-semibold">Position</p>
                       <div className="flex gap-1">
-                        {['Low', 'Med', 'High'].map(p => <button key={p} className="flex-1 py-1 text-xs bg-muted rounded-lg hover:bg-primary/20 hover:text-primary font-medium">{p}</button>)}
+                        {['Low', 'Med', 'High'].map(p => <button key={p} className="flex-1 py-1.5 text-xs bg-muted rounded-lg hover:bg-primary/20 hover:text-primary font-medium transition-colors">{p}</button>)}
                       </div>
                     </div>
                   </div>
@@ -107,35 +107,61 @@ export default function QuickLogDrawer({
                     <div className="flex-1 bg-card rounded-2xl border border-border p-3">
                       <p className="text-[10px] text-muted-foreground uppercase mb-2 font-semibold">Firmness</p>
                       <div className="flex gap-1">
-                        {['Firm', 'Soft'].map(p => <button key={p} className="flex-1 py-1 text-xs bg-muted rounded-lg hover:bg-primary/20 hover:text-primary font-medium">{p}</button>)}
+                        {['Firm', 'Soft'].map(p => <button key={p} className="flex-1 py-1.5 text-xs bg-muted rounded-lg hover:bg-primary/20 hover:text-primary font-medium transition-colors">{p}</button>)}
                       </div>
                     </div>
                     <div className="flex-1 bg-card rounded-2xl border border-border p-3">
                       <p className="text-[10px] text-muted-foreground uppercase mb-2 font-semibold">Openness</p>
                       <div className="flex gap-1">
-                        {['Closed', 'Open'].map(p => <button key={p} className="flex-1 py-1 text-xs bg-muted rounded-lg hover:bg-primary/20 hover:text-primary font-medium">{p}</button>)}
+                        {['Closed', 'Open'].map(p => <button key={p} className="flex-1 py-1.5 text-xs bg-muted rounded-lg hover:bg-primary/20 hover:text-primary font-medium transition-colors">{p}</button>)}
                       </div>
                     </div>
                   </div>
                 </div>
               </section>
 
-              {/* Sex & Tags */}
+              {/* Tags */}
               <section className="space-y-3">
-                <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-widest px-1">Sex & Exclusions</h3>
+                <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-widest px-1">Tags</h3>
                 <div className="flex flex-wrap gap-2">
-                  <button className="flex items-center gap-2 px-4 py-2 rounded-full border border-border bg-card text-xs font-medium hover:bg-secondary hover:text-secondary-foreground transition-colors">
-                    <Heart className="w-3.5 h-3.5" /> Sex (Prot)
-                  </button>
-                  <button className="flex items-center gap-2 px-4 py-2 rounded-full border border-border bg-card text-xs font-medium hover:bg-secondary hover:text-secondary-foreground transition-colors">
-                    <ShieldAlert className="w-3.5 h-3.5" /> Sex (Unprot)
-                  </button>
                   <button className="flex items-center gap-2 px-4 py-2 rounded-full border border-border bg-card text-xs font-medium hover:bg-muted transition-colors">
                     <BedDouble className="w-3.5 h-3.5" /> Poor Sleep
                   </button>
                   <button className="flex items-center gap-2 px-4 py-2 rounded-full border border-border bg-card text-xs font-medium hover:bg-muted transition-colors">
                     <Pill className="w-3.5 h-3.5" /> Sick
                   </button>
+                  <button className="flex items-center gap-2 px-4 py-2 rounded-full border border-border bg-card text-xs font-medium hover:bg-muted transition-colors">
+                    <Frown className="w-3.5 h-3.5" /> Hungover
+                  </button>
+                </div>
+              </section>
+
+              {/* Main Log: Intimacy / Sex */}
+              <section className="space-y-3 pt-4 border-t border-border">
+                <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-widest px-1 flex items-center gap-2">
+                  <Heart className="w-4 h-4 text-secondary-foreground" /> Intimacy & Sex
+                </h3>
+                <div className="space-y-2">
+                  <div className="grid grid-cols-2 gap-2">
+                    <button className="flex flex-col items-center justify-center p-3 rounded-2xl border border-border bg-card hover:border-secondary hover:bg-secondary/10 transition-colors gap-1">
+                      <span className="text-sm font-medium">Unprotected</span>
+                      <span className="text-[10px] text-muted-foreground">Withdrawal</span>
+                    </button>
+                    <button className="flex flex-col items-center justify-center p-3 rounded-2xl border border-border bg-card hover:border-secondary hover:bg-secondary/10 transition-colors gap-1">
+                      <span className="text-sm font-medium">Unprotected</span>
+                      <span className="text-[10px] text-muted-foreground">No Withdrawal</span>
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button className="flex items-center justify-center p-3 rounded-2xl border border-border bg-card hover:border-secondary hover:bg-secondary/10 transition-colors gap-2">
+                      <ShieldCheck className="w-4 h-4" />
+                      <span className="text-sm font-medium">Protected</span>
+                    </button>
+                    <button className="flex items-center justify-center p-3 rounded-2xl border border-border bg-card hover:border-secondary hover:bg-secondary/10 transition-colors gap-2">
+                      <Activity className="w-4 h-4" />
+                      <span className="text-sm font-medium">Other</span>
+                    </button>
+                  </div>
                 </div>
               </section>
             </>
@@ -186,7 +212,7 @@ export default function QuickLogDrawer({
         </div>
 
         {/* Sticky Save Button */}
-        <div className="p-4 bg-background border-t border-border absolute bottom-0 w-full shrink-0">
+        <div className="p-4 bg-background border-t border-border absolute bottom-0 w-full shrink-0 shadow-[0_-10px_20px_rgba(0,0,0,0.05)]">
           <Button className="w-full rounded-2xl py-6 text-lg font-medium shadow-lg hover:shadow-xl transition-shadow" onClick={() => onOpenChange(false)}>
             Save Entry
           </Button>

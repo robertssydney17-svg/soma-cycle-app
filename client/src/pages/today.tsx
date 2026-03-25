@@ -1,4 +1,4 @@
-import { Droplet, Info, Thermometer, Wind } from "lucide-react";
+import { Droplet, Info, Thermometer, Wind, Target } from "lucide-react";
 
 export default function Today() {
   return (
@@ -40,7 +40,7 @@ export default function Today() {
           </div>
           <div>
             <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">Temp</h3>
-            <p className="text-2xl font-serif">97.8°</p>
+            <p className="text-2xl font-serif">36.50°C</p>
           </div>
         </div>
 
@@ -68,18 +68,29 @@ export default function Today() {
           </div>
         </div>
 
-        {/* Action/Prediction */}
-        <div className="bg-primary text-primary-foreground p-4 rounded-3xl shadow-md flex flex-col items-center justify-center text-center gap-2 aspect-square relative overflow-hidden">
-          <div className="absolute top-0 right-0 p-3 opacity-20">
-            <Info className="w-16 h-16" />
+        {/* Cervix */}
+        <div className="bg-card p-4 rounded-3xl border border-border/60 shadow-sm flex flex-col items-center justify-center text-center gap-1 aspect-square relative overflow-hidden group">
+          <div className="absolute inset-0 bg-gradient-to-br from-primary/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+          <div className="bg-primary/10 p-3 rounded-full text-primary mb-1">
+            <Target className="w-6 h-6" />
           </div>
-          <h3 className="text-xs font-semibold text-primary-foreground/80 uppercase tracking-wider mb-1">Status</h3>
-          <p className="text-xl font-serif leading-tight">Approaching<br/>Fertile Window</p>
+          <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">Cervix</h3>
+          <p className="text-sm font-serif leading-tight">Low<br/>Firm<br/>Closed</p>
         </div>
       </section>
 
+      {/* Status Bar */}
+      <div className="bg-primary text-primary-foreground p-4 rounded-3xl shadow-md flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <Info className="w-6 h-6 opacity-80" />
+          <div>
+            <p className="font-serif text-lg leading-tight">Approaching Fertile Window</p>
+          </div>
+        </div>
+      </div>
+
       {/* Cycle Insights snippet */}
-      <section className="mt-4 bg-accent/20 rounded-3xl p-5 border border-accent/30">
+      <section className="bg-accent/20 rounded-3xl p-5 border border-accent/30">
         <h3 className="font-serif text-lg mb-2 text-foreground flex items-center gap-2">
           Cycle Insights
         </h3>
