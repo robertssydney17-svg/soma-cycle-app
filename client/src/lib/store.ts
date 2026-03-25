@@ -11,8 +11,8 @@ interface AppState {
   setIsLogOpen: (isOpen: boolean) => void;
   selectedLogDate: string;
   setSelectedLogDate: (date: string) => void;
-  focusedLogSection: 'all' | 'temp' | 'mucus' | 'feel' | 'cervix';
-  setFocusedLogSection: (section: 'all' | 'temp' | 'mucus' | 'feel' | 'cervix') => void;
+  focusedLogSection: 'all' | 'bleeding' | 'temp' | 'mucus' | 'feel' | 'cervix';
+  setFocusedLogSection: (section: 'all' | 'bleeding' | 'temp' | 'mucus' | 'feel' | 'cervix') => void;
 }
 
 const generateMockLogs = () => {

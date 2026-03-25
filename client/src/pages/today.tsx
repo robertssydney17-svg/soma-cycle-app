@@ -30,7 +30,7 @@ export default function Today() {
     setIsLogOpen(true);
   };
 
-  const handleTileClick = (section: 'temp' | 'mucus' | 'feel' | 'cervix') => {
+  const handleTileClick = (section: 'bleeding' | 'temp' | 'mucus' | 'feel' | 'cervix') => {
     setSelectedLogDate(todayStr);
     useAppStore.getState().setFocusedLogSection(section);
     setIsLogOpen(true);
@@ -104,8 +104,23 @@ export default function Today() {
         })}
       </div>
 
-      {/* 4 Key Signs Dashboard */}
+      {/* Key Signs Dashboard */}
       <section className="grid grid-cols-2 gap-4">
+        {/* Period / Bleeding */}
+        <button 
+          onClick={() => handleTileClick('bleeding')}
+          className="col-span-2 bg-card p-4 rounded-3xl border border-border/60 shadow-sm flex items-center gap-4 relative overflow-hidden group hover:border-destructive/50 transition-colors"
+        >
+          <div className="absolute inset-0 bg-gradient-to-r from-destructive/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+          <div className="bg-destructive/10 p-3 rounded-full text-destructive shrink-0">
+            <Droplet className="w-6 h-6 fill-destructive text-destructive" />
+          </div>
+          <div className="flex-1 text-left">
+            <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">Period</h3>
+            <p className="text-xl font-serif capitalize text-foreground">{todayLog.bleeding !== 'none' ? todayLog.bleeding : 'No bleeding logged'}</p>
+          </div>
+        </button>
+
         {/* Temp */}
         <button 
           onClick={() => handleTileClick('temp')}

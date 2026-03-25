@@ -52,7 +52,8 @@ export default function QuickLogDrawer() {
       <DrawerContent className="h-[92vh] bg-background border-t border-border rounded-t-[2rem] flex flex-col">
         <DrawerHeader className="text-center pb-0 shrink-0">
           <DrawerTitle className="text-2xl font-serif text-foreground">
-            {focusedSection === 'temp' ? 'Basal Body Temp' : 
+            {focusedSection === 'bleeding' ? 'Period' : 
+             focusedSection === 'temp' ? 'Basal Body Temp' : 
              focusedSection === 'mucus' ? 'Cervical Mucus' : 
              focusedSection === 'feel' ? 'Vaginal Feel' : 
              focusedSection === 'cervix' ? 'Cervix' : 'Quick Log'}
@@ -81,6 +82,39 @@ export default function QuickLogDrawer() {
           
           {activeTab === 'core' ? (
             <>
+              {/* Period / Bleeding */}
+              {(focusedSection === 'all' || focusedSection === 'bleeding') && (
+                <section className="space-y-3">
+                  {focusedSection === 'all' && (
+                    <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-widest px-1">Period</h3>
+                  )}
+                  <div className="grid grid-cols-4 gap-2">
+                    {[
+                      { label: "Spotting", value: "spotting", icon: () => <Droplet className="w-5 h-5 text-destructive/50 fill-destructive/50" /> },
+                      { label: "Light", value: "light", icon: () => <Droplet className="w-5 h-5 text-destructive fill-destructive" /> },
+                      { label: "Medium", value: "medium", icon: () => <div className="flex gap-[1px]"><Droplet className="w-5 h-5 text-destructive fill-destructive" /><Droplet className="w-5 h-5 text-destructive fill-destructive" /></div> },
+                      { label: "Heavy", value: "heavy", icon: () => <div className="flex gap-[1px]"><Droplet className="w-4 h-4 text-destructive fill-destructive" /><Droplet className="w-4 h-4 text-destructive fill-destructive" /><Droplet className="w-4 h-4 text-destructive fill-destructive" /></div> }
+                    ].map((type) => {
+                      const isSelected = formData?.bleeding === type.value;
+                      return (
+                        <button 
+                          key={type.label} 
+                          onClick={() => updateField('bleeding', isSelected ? 'none' : type.value)}
+                          className={`flex flex-col items-center justify-center gap-3 p-3 rounded-3xl border transition-all aspect-square
+                            ${isSelected ? 'border-destructive bg-destructive/10 shadow-sm scale-105' : 'border-border/50 hover:border-destructive/50 bg-card'}
+                          `}
+                        >
+                          <div className="flex items-center justify-center h-8 w-full">
+                             <type.icon />
+                          </div>
+                          <span className={`text-[11px] font-bold text-center leading-tight ${isSelected ? 'text-destructive' : 'text-foreground'}`}>{type.label}</span>
+                        </button>
+                      )
+                    })}
+                  </div>
+                </section>
+              )}
+
               {/* Temperature */}
               {(focusedSection === 'all' || focusedSection === 'temp') && (
                 <section className="space-y-3">
