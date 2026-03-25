@@ -99,6 +99,74 @@ export default function QuickLogDrawer() {
 
   const formattedDate = selectedLogDate ? format(parseISO(selectedLogDate), "MMM d, yyyy") : "";
 
+  const [tempDigits, setTempDigits] = useState<string[]>(['', '', '', '']);
+
+  useEffect(() => {
+    if (formData?.temperature) {
+      const str = formData.temperature.toFixed(2).replace('.', '');
+      setTempDigits([str[0] || '', str[1] || '', str[2] || '', str[3] || '']);
+    } else {
+      setTempDigits(['', '', '', '']);
+    }
+  }, [formData?.temperature, selectedLogDate]);
+
+  const handleTempKeyDown = (index: number, e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Backspace' && !tempDigits[index] && index > 0) {
+      const newDigits = [...tempDigits];
+      newDigits[index - 1] = '';
+      setTempDigits(newDigits);
+      document.getElementById(`temp-digit-${index - 1}`)?.focus();
+      updateField('temperature', undefined);
+    }
+  };
+
+  const handleTempDigitChange = (index: number, val: string) => {
+    // Handling paste
+    if (val.length > 1) {
+       const digits = val.replace(/[^\d]/g, '');
+       let newD = [...tempDigits];
+       let valid = true;
+       for(let i=0; i<4 && i<digits.length; i++) {
+         const d = digits[i];
+         if (i === 0 && d !== '3') valid = false;
+         if (i === 1 && !['5', '6', '7', '8', '9'].includes(d)) valid = false;
+         if (valid) newD[i] = d;
+       }
+       setTempDigits(newD);
+       if (newD.every(d => d !== '')) {
+         updateField('temperature', parseFloat(`${newD[0]}${newD[1]}.${newD[2]}${newD[3]}`));
+         document.getElementById('temp-digit-3')?.focus();
+       } else {
+         const nextEmpty = newD.findIndex(d => d === '');
+         if (nextEmpty !== -1) document.getElementById(`temp-digit-${nextEmpty}`)?.focus();
+       }
+       return;
+    }
+
+    const digit = val.replace(/[^\d]/g, '').slice(-1);
+    
+    // Validation
+    if (index === 0 && digit !== '' && digit !== '3') return;
+    if (index === 1 && digit !== '' && !['5', '6', '7', '8', '9'].includes(digit)) return;
+    
+    const newDigits = [...tempDigits];
+    newDigits[index] = digit;
+    setTempDigits(newDigits);
+    
+    if (digit !== '') {
+      if (index < 3) {
+        document.getElementById(`temp-digit-${index + 1}`)?.focus();
+      }
+    }
+    
+    const fullStr = newDigits.join('');
+    if (fullStr.length === 4) {
+      updateField('temperature', parseFloat(`${newDigits[0]}${newDigits[1]}.${newDigits[2]}${newDigits[3]}`));
+    } else {
+      updateField('temperature', undefined);
+    }
+  };
+
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent className="h-[92vh] bg-background border-t border-border rounded-t-[2rem] flex flex-col">
@@ -193,19 +261,54 @@ export default function QuickLogDrawer() {
                     </h3>
                   )}
                   <div className="flex items-center gap-3 bg-card p-4 rounded-3xl shadow-sm border border-border/50">
-                    <div className="bg-primary/10 p-3 rounded-full text-primary">
+                    <div className="bg-primary/10 p-3 rounded-full text-primary shrink-0">
                       <Thermometer className="w-6 h-6" />
                     </div>
-                    <input 
-                      type="number" 
-                      value={formData?.temperature || ''}
-                      onChange={(e) => updateField('temperature', parseFloat(e.target.value))}
-                      placeholder="36.50" 
-                      step="0.01"
-                      className="text-4xl font-serif bg-transparent border-none outline-none w-full text-foreground placeholder:text-muted-foreground/30 focus:ring-0"
-                      autoFocus={focusedSection === 'temp'}
-                    />
-                    <span className="text-xl text-muted-foreground font-medium">°C</span>
+                    <div className="flex items-end justify-center flex-1 gap-1">
+                      <input 
+                        id="temp-digit-0"
+                        type="text" 
+                        inputMode="numeric"
+                        value={tempDigits[0]}
+                        onChange={(e) => handleTempDigitChange(0, e.target.value)}
+                        onKeyDown={(e) => handleTempKeyDown(0, e)}
+                        placeholder="3" 
+                        className="w-10 text-4xl font-serif bg-transparent border-b-2 border-border/50 text-center outline-none text-foreground focus:border-primary focus:text-primary transition-colors pb-1 placeholder:text-muted-foreground/20"
+                        autoFocus={focusedSection === 'temp'}
+                      />
+                      <input 
+                        id="temp-digit-1"
+                        type="text" 
+                        inputMode="numeric"
+                        value={tempDigits[1]}
+                        onChange={(e) => handleTempDigitChange(1, e.target.value)}
+                        onKeyDown={(e) => handleTempKeyDown(1, e)}
+                        placeholder="6" 
+                        className="w-10 text-4xl font-serif bg-transparent border-b-2 border-border/50 text-center outline-none text-foreground focus:border-primary focus:text-primary transition-colors pb-1 placeholder:text-muted-foreground/20"
+                      />
+                      <span className="text-4xl font-serif text-foreground/50 pb-1 -mx-1">.</span>
+                      <input 
+                        id="temp-digit-2"
+                        type="text" 
+                        inputMode="numeric"
+                        value={tempDigits[2]}
+                        onChange={(e) => handleTempDigitChange(2, e.target.value)}
+                        onKeyDown={(e) => handleTempKeyDown(2, e)}
+                        placeholder="5" 
+                        className="w-10 text-4xl font-serif bg-transparent border-b-2 border-border/50 text-center outline-none text-foreground focus:border-primary focus:text-primary transition-colors pb-1 placeholder:text-muted-foreground/20"
+                      />
+                      <input 
+                        id="temp-digit-3"
+                        type="text" 
+                        inputMode="numeric"
+                        value={tempDigits[3]}
+                        onChange={(e) => handleTempDigitChange(3, e.target.value)}
+                        onKeyDown={(e) => handleTempKeyDown(3, e)}
+                        placeholder="0" 
+                        className="w-10 text-4xl font-serif bg-transparent border-b-2 border-border/50 text-center outline-none text-foreground focus:border-primary focus:text-primary transition-colors pb-1 placeholder:text-muted-foreground/20"
+                      />
+                    </div>
+                    <span className="text-xl text-muted-foreground font-medium shrink-0">°C</span>
                   </div>
                 </section>
               )}
