@@ -17,20 +17,8 @@ export default function QuickLogDrawer() {
   const setLog = useAppStore(state => state.setLog);
   const focusedSection = useAppStore(state => state.focusedLogSection);
 
-  // Local state to keep track of all edits before saving
-  const [localLogs, setLocalLogs] = useState<Record<string, DailyLog>>({});
-
-  useEffect(() => {
-    if (open) {
-      setLocalLogs(logs);
-      // Ensure we are on core tab if a specific core section is focused
-      if (focusedSection !== 'all') {
-        setActiveTab('core');
-      }
-    }
-  }, [open, focusedSection]);
-
-  const formData = localLogs[selectedLogDate] || { 
+  // Local state is no longer needed since we save immediately, but we can just use the store
+  const formData = logs[selectedLogDate] || { 
     date: selectedLogDate, 
     bleeding: "none", 
     cervicalMucus: null, 
@@ -40,19 +28,18 @@ export default function QuickLogDrawer() {
     sex: "none" 
   };
 
+  useEffect(() => {
+    if (open && focusedSection !== 'all') {
+      setActiveTab('core');
+    }
+  }, [open, focusedSection]);
+
   const handleSave = () => {
-    // Save all modified logs to the store
-    Object.keys(localLogs).forEach(date => {
-      setLog(date, localLogs[date]);
-    });
     onOpenChange(false);
   };
 
   const updateField = (field: string, value: any) => {
-    setLocalLogs(prev => ({ 
-      ...prev, 
-      [selectedLogDate]: { ...formData, [field]: value } 
-    }));
+    setLog(selectedLogDate, { [field]: value });
   };
 
   const toggleArrayItem = (field: 'symptoms' | 'mood' | 'habits', item: string) => {
@@ -466,7 +453,7 @@ export default function QuickLogDrawer() {
         {/* Sticky Save Button */}
         <div className="p-4 bg-background border-t border-border absolute bottom-0 w-full shrink-0 shadow-[0_-10px_20px_rgba(0,0,0,0.05)]">
           <Button className="w-full rounded-2xl py-6 text-lg font-medium shadow-lg hover:shadow-xl transition-shadow" onClick={handleSave}>
-            Save Entry
+            Done
           </Button>
         </div>
       </DrawerContent>

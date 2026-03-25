@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { Droplet, Info, Thermometer, Droplets, Target, Waves, Sun } from "lucide-react";
-import { determineFertilityInsights, DailyLog } from "@/lib/fertilityLogic";
+import { determineFertilityInsights, DailyLog, calculateCycleDay } from "@/lib/fertilityLogic";
 import { format, subDays, addDays, parseISO, differenceInDays } from "date-fns";
 import { useAppStore } from "@/lib/store";
 import { MucusStretchIcon } from "@/components/Icons";
@@ -22,6 +22,11 @@ export default function Today() {
   const insights = useMemo(() => {
     const logsArray = Object.values(logs);
     return determineFertilityInsights(logsArray, todayStr);
+  }, [logs, todayStr]);
+
+  const currentCycleDay = useMemo(() => {
+    const logsArray = Object.values(logs);
+    return calculateCycleDay(logsArray, todayStr);
   }, [logs, todayStr]);
 
   const handleDayClick = (dateStr: string) => {
@@ -72,7 +77,9 @@ export default function Today() {
       <header className="flex flex-col items-center justify-center text-center space-y-1 mb-2 relative">
         <div className="absolute top-0 right-0 w-2 h-2 rounded-full bg-primary/20 animate-ping" />
         <h2 className="text-xs font-bold text-primary uppercase tracking-[0.2em]">{insights.phase} Phase</h2>
-        <h1 className="text-5xl font-serif font-light text-foreground tracking-tight">Day 15</h1>
+        <h1 className="text-5xl font-serif font-light text-foreground tracking-tight">
+          {currentCycleDay ? `Day ${currentCycleDay}` : 'Day --'}
+        </h1>
         <p className="text-muted-foreground font-medium mt-1">{format(new Date(), "EEE, MMM d")}</p>
       </header>
 

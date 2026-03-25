@@ -38,7 +38,47 @@ export interface FertilityInsight {
   pregnancyTestSuggestion: string | null;
 }
 
-export function determineFertilityInsights(previousDays: DailyLog[], todayStr: string): FertilityInsight {
+export function calculateCycleDay(previousDays: DailyLog[], targetDateStr: string): number | null {
+  const targetDate = parseISO(targetDateStr);
+  const sortedDays = [...previousDays].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()); // sort descending (newest first)
+
+  // Find the most recent day with bleeding (light, medium, heavy) BEFORE or ON the target date
+  // Usually spotting doesn't count as day 1, but we can include it or not. Let's include light/medium/heavy.
+  let cycleStartDay: DailyLog | undefined;
+  
+  for (const log of sortedDays) {
+    if (isAfter(parseISO(log.date), targetDate)) continue;
+    
+    if (log.bleeding === 'light' || log.bleeding === 'medium' || log.bleeding === 'heavy') {
+      // Need to check if it's the *start* of a period, but for cycle day we just need the most recent period start.
+      // A period start is a bleeding day where the previous few days had NO bleeding.
+      // For simplicity, let's just find the continuous block of bleeding and its first day.
+      // Actually, standard way: find the most recent Day 1.
+      // Let's trace backwards to find the start of that bleeding block.
+      let currentLog = log;
+      let checkDate = parseISO(log.date);
+      
+      while (true) {
+        const prevDate = addDays(checkDate, -1);
+        const prevDateStr = prevDate.toISOString().split('T')[0];
+        const prevLog = sortedDays.find(l => l.date === prevDateStr);
+        
+        if (prevLog && (prevLog.bleeding === 'light' || prevLog.bleeding === 'medium' || prevLog.bleeding === 'heavy')) {
+          checkDate = prevDate;
+          currentLog = prevLog;
+        } else {
+          cycleStartDay = currentLog;
+          break;
+        }
+      }
+      break; // found the most recent cycle start
+    }
+  }
+
+  if (!cycleStartDay) return null;
+
+  return differenceInDays(targetDate, parseISO(cycleStartDay.date)) + 1;
+}
   const todayDate = parseISO(todayStr);
   const sortedDays = [...previousDays].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
   

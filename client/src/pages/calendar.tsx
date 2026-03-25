@@ -4,6 +4,7 @@ import { useAppStore } from "@/lib/store";
 import { format, parseISO, addDays, subDays } from "date-fns";
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerDescription, DrawerClose } from "@/components/ui/drawer";
 import { Button } from "@/components/ui/button";
+import { calculateCycleDay } from "@/lib/fertilityLogic";
 
 export default function Calendar() {
   const logs = useAppStore(state => state.logs);
@@ -48,24 +49,19 @@ export default function Calendar() {
     }
   };
   
-  // Basic mock cycle simulation: 28 day cycle
   const getCycleData = (year: number, month: number, day: number) => {
     // Format date string to check logs
     const dateStr = format(new Date(year, month, day), "yyyy-MM-dd");
     const log = logs[dateStr];
-
-    // Arbitrary anchor date for the cycle for background prediction
-    const anchor = new Date(2026, 0, 1).getTime();
-    const current = new Date(year, month, day).getTime();
-    const diffDays = Math.floor((current - anchor) / (1000 * 60 * 60 * 24));
     
-    // Ensure positive modulo
-    const cycleDay = ((diffDays % 28) + 28) % 28 + 1;
+    // Use actual logic to calculate cycle day instead of mock
+    const cycleDayNum = calculateCycleDay(Object.values(logs), dateStr);
+    const cycleDay = cycleDayNum !== null ? cycleDayNum : '--';
     
     // Override with actual logs if they exist
     const isBleeding = log?.bleeding && log.bleeding !== "none" ? true : false;
-    const isFertile = cycleDay >= 12 && cycleDay <= 16; // Still mocked prediction
-    const isOvulation = cycleDay === 15; // Still mocked prediction
+    const isFertile = cycleDayNum !== null && cycleDayNum >= 12 && cycleDayNum <= 16; // Keep simple prediction for now based on actual cycle day
+    const isOvulation = cycleDayNum === 15; // Keep simple prediction for now
     const hadSex = log?.sex && log.sex !== "none" ? true : false;
     const sexType = log?.sex;
 

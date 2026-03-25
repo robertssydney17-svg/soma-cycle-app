@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { Droplet, Droplets, Heart, ChevronDown, Check, ShieldCheck, ShieldHalf, Sparkles, CopyPlus, History, Maximize2, Waves, MoreVertical, Sun } from "lucide-react";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, ResponsiveContainer, ReferenceArea } from "recharts";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetTrigger } from "@/components/ui/sheet";
@@ -91,10 +91,10 @@ export default function Charts() {
     return data;
   };
 
-  const currentCycle = generateCycleData(4);
-  const cycle3 = generateCycleData(3);
-  const cycle2 = generateCycleData(2);
-  const cycle1 = generateCycleData(1);
+  const currentCycle = useMemo(() => generateCycleData(4), [logs]);
+  const cycle3 = useMemo(() => generateCycleData(3), []);
+  const cycle2 = useMemo(() => generateCycleData(2), []);
+  const cycle1 = useMemo(() => generateCycleData(1), []);
   
   // Merge data based on selected comparison cycles
   const mergedData = currentCycle.map((day, i) => {
