@@ -63,9 +63,9 @@ export default function Calendar() {
     const isFertile = cycleDayNum !== null && cycleDayNum >= 12 && cycleDayNum <= 16; // Keep simple prediction for now based on actual cycle day
     const isOvulation = cycleDayNum === 15; // Keep simple prediction for now
     const hadSex = log?.sex && log.sex !== "none" ? true : false;
-    const sexType = log?.sex;
+    const sexTypes = log?.sex ? (Array.isArray(log.sex) ? log.sex : [log.sex]) : [];
 
-    return { cycleDay, isBleeding, isFertile, isOvulation, hadSex, sexType, dateStr };
+    return { cycleDay, isBleeding, isFertile, isOvulation, hadSex, sexTypes, dateStr };
   };
 
   const handleDayClick = (dateStr: string) => {
@@ -155,7 +155,7 @@ export default function Calendar() {
                 {/* Days of month */}
                 {Array.from({ length: month.daysInMonth }).map((_, i) => {
                   const day = i + 1;
-                  const { cycleDay, isBleeding, isFertile, isOvulation, hadSex, sexType, dateStr } = getCycleData(month.year, month.monthIndex, day);
+                  const { cycleDay, isBleeding, isFertile, isOvulation, hadSex, sexTypes, dateStr } = getCycleData(month.year, month.monthIndex, day);
                   const isToday = dateStr === format(now, "yyyy-MM-dd");
 
                   return (
@@ -173,13 +173,13 @@ export default function Calendar() {
                       
                       <div className="flex gap-0.5 mt-auto pb-1">
                         {isBleeding && <Droplet className="w-2.5 h-2.5 text-destructive fill-destructive" />}
-                        {hadSex && (
-                          sexType === 'unprotected' ? <Heart className="w-2.5 h-2.5 text-destructive fill-destructive" /> :
-                          sexType === 'withdrawal' ? <Heart className="w-2.5 h-2.5 text-destructive" /> :
-                          sexType === 'protected' ? <ShieldCheck className="w-2.5 h-2.5 text-foreground/70" /> :
-                          sexType === 'other' ? <Sparkles className="w-2.5 h-2.5 text-accent" /> :
-                          <Heart className="w-2.5 h-2.5 text-secondary-foreground fill-secondary-foreground" />
-                        )}
+                        {hadSex && sexTypes.map((type, idx) => {
+                          if (type === 'unprotected') return <Heart key={idx} className="w-2.5 h-2.5 text-destructive fill-destructive" />;
+                          if (type === 'withdrawal') return <Heart key={idx} className="w-2.5 h-2.5 text-destructive" />;
+                          if (type === 'protected') return <ShieldCheck key={idx} className="w-2.5 h-2.5 text-foreground/70" />;
+                          if (type === 'other') return <Sparkles key={idx} className="w-2.5 h-2.5 text-accent" />;
+                          return null;
+                        })}
                       </div>
                     </div>
                   );
@@ -257,7 +257,11 @@ export default function Calendar() {
                 {logs[selectedDaySummary].sex && logs[selectedDaySummary].sex !== 'none' && (
                   <div className="bg-secondary/10 p-4 rounded-2xl border border-secondary/20 flex flex-col gap-2">
                     <div className="text-foreground/70 text-xs font-bold uppercase tracking-wider">Sex</div>
-                    <span className="font-serif capitalize text-lg text-foreground">{logs[selectedDaySummary].sex}</span>
+                    <span className="font-serif capitalize text-lg text-foreground">
+                      {Array.isArray(logs[selectedDaySummary].sex) 
+                        ? logs[selectedDaySummary].sex.join(', ') 
+                        : logs[selectedDaySummary].sex}
+                    </span>
                   </div>
                 )}
 

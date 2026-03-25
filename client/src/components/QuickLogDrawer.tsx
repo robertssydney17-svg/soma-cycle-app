@@ -4,7 +4,7 @@ import { Droplet, Thermometer, Sun, Target, Heart, BedDouble, Pill, Frown, Coffe
 import { useState, useEffect } from "react";
 import { useAppStore } from "@/lib/store";
 import { format, parseISO, subDays, addDays } from "date-fns";
-import { CervicalMucus } from "@/lib/fertilityLogic";
+import { CervicalMucus, SexOption } from "@/lib/fertilityLogic";
 import { MucusStretchIcon } from "@/components/Icons";
 
 export default function QuickLogDrawer() {
@@ -49,6 +49,42 @@ export default function QuickLogDrawer() {
     } else {
       updateField(field, [...currentList, item]);
     }
+  };
+
+  const toggleSexOption = (option: SexOption) => {
+    const currentSex = formData?.sex;
+    
+    // If it's currently "none" or empty string/undefined, start a new array
+    if (!currentSex || currentSex === 'none') {
+      updateField('sex', [option]);
+      return;
+    }
+    
+    // Ensure we're working with an array
+    const sexArray = Array.isArray(currentSex) ? currentSex : [currentSex as SexOption];
+    
+    let newSexArray;
+    if (sexArray.includes(option)) {
+      // Remove option
+      newSexArray = sexArray.filter(item => item !== option);
+    } else {
+      // Add option
+      newSexArray = [...sexArray, option];
+    }
+    
+    // If array is empty, revert to "none"
+    if (newSexArray.length === 0) {
+      updateField('sex', 'none');
+    } else {
+      updateField('sex', newSexArray);
+    }
+  };
+
+  const isSexOptionSelected = (option: SexOption) => {
+    const currentSex = formData?.sex;
+    if (!currentSex || currentSex === 'none') return false;
+    if (Array.isArray(currentSex)) return currentSex.includes(option);
+    return currentSex === option;
   };
 
   const handlePrevDay = () => {
@@ -330,45 +366,45 @@ export default function QuickLogDrawer() {
                     <div className="space-y-2">
                       <div className="grid grid-cols-2 gap-2">
                         <button 
-                          onClick={() => updateField('sex', formData?.sex === 'unprotected' ? 'none' : 'unprotected')}
+                          onClick={() => toggleSexOption('unprotected')}
                           className={`flex flex-col items-center justify-center p-3 rounded-2xl border transition-colors gap-1
-                             ${formData?.sex === 'unprotected' ? 'border-destructive bg-destructive/10 text-destructive' : 'border-border bg-card hover:border-destructive/50 text-foreground/60'}
+                             ${isSexOptionSelected('unprotected') ? 'border-destructive bg-destructive/10 text-destructive' : 'border-border bg-card hover:border-destructive/50 text-foreground/60'}
                           `}
                         >
-                          <Heart className="w-5 h-5 mb-1 text-destructive fill-destructive" />
-                          <span className={`text-sm font-medium ${formData?.sex === 'unprotected' ? '' : 'text-foreground'}`}>Unprotected</span>
+                          <Heart className={`w-5 h-5 mb-1 ${isSexOptionSelected('unprotected') ? 'text-destructive fill-destructive' : 'text-foreground/60'}`} />
+                          <span className={`text-sm font-medium ${isSexOptionSelected('unprotected') ? '' : 'text-foreground'}`}>Unprotected</span>
                           <span className="text-[10px] opacity-80">No Withdrawal</span>
                         </button>
                         <button 
-                          onClick={() => updateField('sex', formData?.sex === 'withdrawal' ? 'none' : 'withdrawal')}
+                          onClick={() => toggleSexOption('withdrawal')}
                           className={`flex flex-col items-center justify-center p-3 rounded-2xl border transition-colors gap-1
-                            ${formData?.sex === 'withdrawal' ? 'border-destructive bg-destructive/10 text-destructive' : 'border-border bg-card hover:border-destructive/50 text-foreground/60'}
+                            ${isSexOptionSelected('withdrawal') ? 'border-destructive bg-destructive/10 text-destructive' : 'border-border bg-card hover:border-destructive/50 text-foreground/60'}
                           `}
                         >
-                          <Heart className="w-5 h-5 mb-1 text-destructive" />
-                          <span className={`text-sm font-medium ${formData?.sex === 'withdrawal' ? '' : 'text-foreground'}`}>Unprotected</span>
+                          <Heart className={`w-5 h-5 mb-1 ${isSexOptionSelected('withdrawal') ? 'text-destructive' : 'text-foreground/60'}`} />
+                          <span className={`text-sm font-medium ${isSexOptionSelected('withdrawal') ? '' : 'text-foreground'}`}>Unprotected</span>
                           <span className="text-[10px] opacity-80">Withdrawal</span>
                         </button>
                       </div>
                       <div className="grid grid-cols-2 gap-2">
                         <button 
-                          onClick={() => updateField('sex', formData?.sex === 'protected' ? 'none' : 'protected')}
+                          onClick={() => toggleSexOption('protected')}
                           className={`flex flex-col items-center justify-center p-3 rounded-2xl border transition-colors gap-1
-                             ${formData?.sex === 'protected' ? 'border-primary bg-primary/10 text-primary' : 'border-border bg-card hover:border-primary/50 text-muted-foreground'}
+                             ${isSexOptionSelected('protected') ? 'border-primary bg-primary/10 text-primary' : 'border-border bg-card hover:border-primary/50 text-muted-foreground'}
                           `}
                         >
-                          <ShieldCheck className={`w-5 h-5 mb-1 ${formData?.sex === 'protected' ? 'text-primary' : 'text-foreground/70'}`} />
-                          <span className={`text-sm font-medium ${formData?.sex === 'protected' ? '' : 'text-foreground'}`}>Protected</span>
+                          <ShieldCheck className={`w-5 h-5 mb-1 ${isSexOptionSelected('protected') ? 'text-primary' : 'text-foreground/70'}`} />
+                          <span className={`text-sm font-medium ${isSexOptionSelected('protected') ? '' : 'text-foreground'}`}>Protected</span>
                           <span className="text-[10px] opacity-0">.</span>
                         </button>
                         <button 
-                          onClick={() => updateField('sex', formData?.sex === 'other' ? 'none' : 'other')}
+                          onClick={() => toggleSexOption('other')}
                           className={`flex flex-col items-center justify-center p-3 rounded-2xl border transition-colors gap-1
-                             ${formData?.sex === 'other' ? 'border-accent bg-accent/10 text-accent' : 'border-border bg-card hover:border-accent/50 text-muted-foreground'}
+                             ${isSexOptionSelected('other') ? 'border-accent bg-accent/10 text-accent' : 'border-border bg-card hover:border-accent/50 text-muted-foreground'}
                           `}
                         >
-                          <Sparkles className="w-5 h-5 mb-1 text-accent" />
-                          <span className={`text-sm font-medium ${formData?.sex === 'other' ? '' : 'text-foreground'}`}>Other</span>
+                          <Sparkles className={`w-5 h-5 mb-1 ${isSexOptionSelected('other') ? 'text-accent' : 'text-foreground/60'}`} />
+                          <span className={`text-sm font-medium ${isSexOptionSelected('other') ? '' : 'text-foreground'}`}>Other</span>
                           <span className="text-[10px] opacity-0">.</span>
                         </button>
                       </div>

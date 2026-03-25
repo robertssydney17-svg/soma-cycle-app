@@ -5,7 +5,8 @@ export type CervicalMucus = "dry" | "creamy" | "wet" | "eggwhite";
 export type CervicalHeight = "low" | "medium" | "high";
 export type CervicalSoftness = "firm" | "soft";
 export type CervicalOpenness = "closed" | "open";
-export type Sex = "none" | "protected" | "unprotected" | "withdrawal" | "other";
+export type SexOption = "protected" | "unprotected" | "withdrawal" | "other";
+export type Sex = "none" | SexOption | SexOption[];
 
 export interface CervicalPosition {
   height: CervicalHeight;
@@ -19,6 +20,7 @@ export interface DailyLog {
   bleeding: Bleeding;
   cervicalMucus: CervicalMucus | null;
   cervicalPosition?: CervicalPosition;
+  sensation?: string;
   symptoms: string[];
   mood: string[];
   habits: string[];
@@ -91,12 +93,14 @@ export function determineFertilityInsights(previousDays: DailyLog[], todayStr: s
     });
   };
 
-  const todayLog = sortedDays.find(log => log.date === todayStr) || {
+  const todayLog: DailyLog = sortedDays.find(log => log.date === todayStr) || {
     date: todayStr,
-    bleeding: "none" as Bleeding,
+    bleeding: "none",
     cervicalMucus: null,
     symptoms: [],
-    sex: "none" as Sex
+    mood: [],
+    habits: [],
+    sex: "none"
   };
 
   // 1. Determine Cycle Phase
@@ -184,6 +188,7 @@ export function determineFertilityInsights(previousDays: DailyLog[], todayStr: s
       break;
   }
 
+  let estimatedOvDateStr: string | null = null;
   // 2. Approaching Period Suggestion
   let approachingPeriodSuggestion: string | null = null;
   
@@ -212,7 +217,7 @@ export function determineFertilityInsights(previousDays: DailyLog[], todayStr: s
       }
     }
 
-    let estimatedOvDateStr = firstConfirmedTempRiseDate || lastFertileMucusDate;
+    estimatedOvDateStr = firstConfirmedTempRiseDate || lastFertileMucusDate;
     if (firstConfirmedTempRiseDate && lastFertileMucusDate) {
       estimatedOvDateStr = isAfter(parseISO(firstConfirmedTempRiseDate), parseISO(lastFertileMucusDate)) 
         ? firstConfirmedTempRiseDate 
@@ -277,8 +282,14 @@ export function determineFertilityInsights(previousDays: DailyLog[], todayStr: s
       const fiveDaysBefore = addDays(ovDate, -5);
       const potentialConceptionDays = sortedDays.filter(log => {
         const logDate = parseISO(log.date);
+        
+        // Handle both string and array for sex types
+        const hasRiskySex = Array.isArray(log.sex) 
+          ? log.sex.includes("unprotected") || log.sex.includes("withdrawal")
+          : log.sex === "unprotected" || log.sex === "withdrawal";
+          
         return (isSameDay(logDate, ovDate) || (isAfter(logDate, fiveDaysBefore) && isBefore(logDate, ovDate))) &&
-               (log.sex === "unprotected" || log.sex === "withdrawal");
+               hasRiskySex;
       });
 
       if (potentialConceptionDays.length > 0) {

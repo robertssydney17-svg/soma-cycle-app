@@ -57,10 +57,16 @@ export default function Charts() {
             };
           }
 
-          if (log.sex === "unprotected") sex = "Unprotected-NoWithdrawal";
-          else if (log.sex === "withdrawal") sex = "Unprotected-Withdrawal";
-          else if (log.sex === "protected") sex = "Protected";
-          else if (log.sex && log.sex !== "none") sex = "Other";
+          // @ts-ignore
+          if (log.sex && log.sex !== "none") {
+            const sexArray = Array.isArray(log.sex) ? log.sex : [log.sex];
+            sex = sexArray.map(s => {
+              if (s === "unprotected") return "Unprotected-NoWithdrawal";
+              if (s === "withdrawal") return "Unprotected-Withdrawal";
+              if (s === "protected") return "Protected";
+              return "Other";
+            });
+          }
         }
 
         if (day > 15 && !log) {
@@ -80,6 +86,7 @@ export default function Charts() {
       data.push({
         cycleDay: day,
         temp: Number(temp.toFixed(2)),
+        // @ts-ignore
         [`tempPrev${cycleNum}`]: Number(temp.toFixed(2)), // Storing specific cycle temps
         bleeding,
         mucus,
@@ -98,7 +105,7 @@ export default function Charts() {
   
   // Merge data based on selected comparison cycles
   const mergedData = currentCycle.map((day, i) => {
-    const merged = { ...day };
+    const merged: any = { ...day };
     if (selectedCycles.includes(3)) merged.tempPrev3 = cycle3[i]?.tempPrev3;
     if (selectedCycles.includes(2)) merged.tempPrev2 = cycle2[i]?.tempPrev2;
     if (selectedCycles.includes(1)) merged.tempPrev1 = cycle1[i]?.tempPrev1;
@@ -145,18 +152,28 @@ export default function Charts() {
     }
   };
 
-  const renderSexIcon = (type: string | null) => {
-    switch(type) {
-      case "Unprotected-NoWithdrawal": 
-        return <Heart className="w-3.5 h-3.5 text-destructive fill-destructive" />;
-      case "Unprotected-Withdrawal": 
-        return <Heart className="w-3.5 h-3.5 text-destructive" />;
-      case "Protected": 
-        return <ShieldCheck className="w-4 h-4 text-foreground/70" />;
-      case "Other": 
-        return <Sparkles className="w-3.5 h-3.5 text-accent" />;
-      default: return null;
-    }
+  const renderSexIcon = (type: string[] | string | null | any) => {
+    if (!type) return null;
+    const types = Array.isArray(type) ? type : [type];
+    if (types.length === 0) return null;
+
+    return (
+      <div className="flex -space-x-1">
+        {types.map((t, i) => {
+          switch(t) {
+            case "Unprotected-NoWithdrawal": 
+              return <Heart key={i} className="w-3.5 h-3.5 text-destructive fill-destructive relative z-10" />;
+            case "Unprotected-Withdrawal": 
+              return <Heart key={i} className="w-3.5 h-3.5 text-destructive relative z-20" />;
+            case "Protected": 
+              return <ShieldCheck key={i} className="w-4 h-4 text-foreground/70 relative z-30" />;
+            case "Other": 
+              return <Sparkles key={i} className="w-3.5 h-3.5 text-accent relative z-40" />;
+            default: return null;
+          }
+        })}
+      </div>
+    );
   };
 
   const renderCervixIcon = (data: any) => {
@@ -227,7 +244,7 @@ export default function Charts() {
                      <div className="absolute top-1/2 left-0 right-0 h-[1px] bg-border/40 -translate-y-1/2" />
                      {renderCervixIcon(day.cervix)}
                   </div>
-                  <div className="flex-1 flex items-center justify-center w-full min-h-[16px]" title={day.sex || ''}>{renderSexIcon(day.sex)}</div>
+                  <div className="flex-1 flex items-center justify-center w-full min-h-[16px]" title={Array.isArray(day.sex) ? day.sex.join(', ') : day.sex || ''}>{renderSexIcon(day.sex)}</div>
                 </div>
               ))}
             </div>
