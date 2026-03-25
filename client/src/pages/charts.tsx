@@ -7,7 +7,7 @@ import { format, subDays } from "date-fns";
 
 export default function Charts() {
   const [showComparison, setShowComparison] = useState(false);
-  const [selectedCycles, setSelectedCycles] = useState<number[]>([3]);
+  const [selectedCycles, setSelectedCycles] = useState<number[]>([]);
   const [isOverlayMenuOpen, setIsOverlayMenuOpen] = useState(false);
   const logs = useAppStore(state => state.logs);
   
