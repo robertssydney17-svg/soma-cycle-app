@@ -177,7 +177,7 @@ export default function QuickLogDrawer() {
                  focusedSection === 'temp' ? 'Basal Body Temp' : 
                  focusedSection === 'mucus' ? 'Cervical Mucus' : 
                  focusedSection === 'feel' ? 'Vaginal Feel' : 
-                 focusedSection === 'cervix' ? 'Cervix' : 'Quick Log'}
+                 focusedSection === 'cervix' ? 'Cervix' : 'Daily Log'}
               </DrawerTitle>
               <DrawerDescription>Logging for {formattedDate}</DrawerDescription>
             </div>
