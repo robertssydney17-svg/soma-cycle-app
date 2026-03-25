@@ -363,7 +363,7 @@ export default function Charts() {
       </div>
       
       {/* Chart Legend fixed at bottom */}
-      <div className="fixed bottom-[84px] md:bottom-[80px] left-0 right-0 w-full md:max-w-md md:mx-auto bg-background/95 backdrop-blur-md border-t border-border py-2 px-4 flex flex-col gap-1.5 z-40 shadow-[0_-5px_20px_rgba(0,0,0,0.05)] pb-safe">
+      <div className="fixed bottom-[100px] left-0 right-0 w-full md:max-w-md md:mx-auto bg-background/95 backdrop-blur-md border-t border-b border-border py-2 px-4 flex flex-col gap-1.5 z-40 shadow-[0_-5px_20px_rgba(0,0,0,0.05)] pb-safe">
          <div className="flex flex-wrap gap-x-3 gap-y-1 text-[8px] font-semibold text-muted-foreground uppercase tracking-wider justify-between">
             <div className="flex items-center gap-1"><div className="w-2 h-2 rounded-sm bg-destructive/20 border border-destructive/30" /> Period</div>
             <div className="flex items-center gap-1"><div className="w-2 h-2 rounded-sm bg-primary/20 border border-primary/30" /> Fertile</div>
