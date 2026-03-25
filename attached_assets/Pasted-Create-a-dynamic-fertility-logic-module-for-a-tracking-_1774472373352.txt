@@ -1,0 +1,60 @@
+Create a dynamic fertility logic module for a tracking app.
+
+Inputs:
+- previousDays: array of objects with fields:
+- date (YYYY-MM-DD)
+- temperature (number)
+- bleeding (none, spotting, light, medium, heavy)
+- cervicalMucus (dry, creamy, wet, eggwhite)
+- cervicalPosition ({height: low/medium/high, softness: soft/firm, openness: open/closed})
+- symptoms (array, may include "ovulationPain")
+- sex (none, protected, unprotected, withdrawal)
+- today: current date (YYYY-MM-DD)
+
+Outputs:
+- phase (Menstrual, Follicular, Ovulatory, Luteal)
+- confidence (low, medium, high)
+- shortDescription
+- supportTip
+- approachingPeriodSuggestion (null if not applicable)
+- ovulationTestSuggestion (null if not applicable)
+- pregnancyTestSuggestion (null if not applicable)
+
+Logic:
+
+1. Determine Cycle Phase:
+- Menstrual: If bleeding != "none" → phase="Menstrual", confidence="high"
+- Ovulatory: If no bleeding AND (cervicalMucus is "wet" or "eggwhite" OR fertile mucus occurred in last 3 days) → phase="Ovulatory", confidence="medium"
+- Luteal: If 3 consecutive temperatures today + previous 2 days > highest temperature of previous 6 days → phase="Luteal", confidence="high"
+- Follicular: If not bleeding, no fertile mucus in last 3 days, and no confirmed temperature shift → phase="Follicular", confidence="medium"
+
+Descriptions & Support Tips:
+- Menstrual: "Your body is shedding and resetting." Tip: "Prioritize rest, warmth, and nourishment."
+- Follicular: "Energy is building as your body prepares for ovulation." Tip: "Great time for new ideas, movement, and fresh foods."
+- Ovulatory: "You may be in your fertile window with peak energy and openness." Tip: "Lean into connection, creativity, and light, hydrating foods."
+- Luteal: "Ovulation likely occurred and your body is shifting inward." Tip: "Focus on grounding, blood sugar balance, and slower rhythms."
+
+2. Approaching Period Suggestion:
+- averageLutealLength = 14 days
+- estimatedOvulationDate = last day fertile mucus OR first day of confirmed temperature rise
+- expectedPeriodStart = estimatedOvulationDate + averageLutealLength
+- daysUntilPeriod = expectedPeriodStart - today
+- If daysUntilPeriod <= 3 AND bleeding today == "none" → approachingPeriodSuggestion = "Your period may start soon. This is a good time to prepare and check in with how your body feels."
+
+3. Ovulation Test Suggestion:
+- Trigger if ANY of:
+- Fertile mucus today or last 2 days (wet/eggwhite)
+- Cervix today is high, soft, open
+- Ovulation pain today
+- Optional support: temperature today > average of last 3–5 days
+- If triggered → ovulationTestSuggestion = "You may be approaching or around ovulation. This could be a good time to take an ovulation test if you're tracking."
+
+4. Pregnancy Test Suggestion:
+- Step 1: estimatedOvulationDate as above
+- Step 2: Check 5 days before estimated ovulation for sex = unprotected OR withdrawal
+- Step 3: If 12–18 days have passed since estimatedOvulationDate AND no bleeding today AND potentialConception=true → pregnancyTestSuggestion = "If your period hasn’t started, you may consider taking a pregnancy test."
+
+Notes:
+- Temperature rise confirms ovulation; mucus, cervix, and pain are predictive/supporting only
+- All suggestions are supportive, not medical advice
+- Ensure all date comparisons are dynamic relative to today
