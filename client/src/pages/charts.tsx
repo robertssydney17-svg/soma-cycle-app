@@ -226,7 +226,7 @@ export default function Charts() {
       </header>
 
       {/* Main Chart Area */}
-      <div className="w-full overflow-x-auto hide-scrollbar border-b border-border/50">
+      <div className="w-full overflow-x-auto hide-scrollbar">
         <div className="min-w-[800px] flex flex-col px-4 pb-4">
           
           {/* Top Signs Trackers Row */}
@@ -322,6 +322,21 @@ export default function Charts() {
             </div>
           </div>
 
+          {/* Chart Legend (Moved here) */}
+          <div className="mt-4 pt-4 border-t border-border/50 flex flex-col gap-2 pb-2">
+             <div className="flex flex-wrap gap-x-3 gap-y-2 text-[8px] font-semibold text-muted-foreground uppercase tracking-wider justify-between px-2">
+                <div className="flex items-center gap-1"><div className="w-2 h-2 rounded-sm bg-destructive/20 border border-destructive/30" /> Period</div>
+                <div className="flex items-center gap-1"><div className="w-2 h-2 rounded-sm bg-primary/20 border border-primary/30" /> Fertile</div>
+                <div className="flex items-center gap-1"><Heart className="w-2.5 h-2.5 text-destructive fill-destructive" /> UP(No-W)</div>
+                <div className="flex items-center gap-1"><Heart className="w-2.5 h-2.5 text-secondary-foreground fill-secondary-foreground" /> UP(W)</div>
+                <div className="flex items-center gap-1"><ShieldCheck className="w-2.5 h-2.5 text-foreground/70" /> Prot</div>
+             </div>
+             <div className="flex gap-4 text-[8px] font-semibold text-muted-foreground tracking-wider justify-center px-2">
+                <span>Cervix: • Closed / ○ Open</span>
+                <span className="flex items-center gap-1">Firm (solid ring) / Soft (dashed ring)</span>
+             </div>
+          </div>
+
         </div>
       </div>
 
@@ -360,21 +375,6 @@ export default function Charts() {
             </div>
           ))}
         </div>
-      </div>
-      
-      {/* Chart Legend fixed at bottom */}
-      <div className="fixed bottom-[100px] left-0 right-0 w-full md:max-w-md md:mx-auto bg-background/95 backdrop-blur-md border-t border-b border-border py-2 px-4 flex flex-col gap-1.5 z-40 shadow-[0_-5px_20px_rgba(0,0,0,0.05)] pb-safe">
-         <div className="flex flex-wrap gap-x-3 gap-y-1 text-[8px] font-semibold text-muted-foreground uppercase tracking-wider justify-between">
-            <div className="flex items-center gap-1"><div className="w-2 h-2 rounded-sm bg-destructive/20 border border-destructive/30" /> Period</div>
-            <div className="flex items-center gap-1"><div className="w-2 h-2 rounded-sm bg-primary/20 border border-primary/30" /> Fertile</div>
-            <div className="flex items-center gap-1"><Heart className="w-2.5 h-2.5 text-destructive fill-destructive" /> UP(No-W)</div>
-            <div className="flex items-center gap-1"><Heart className="w-2.5 h-2.5 text-secondary-foreground fill-secondary-foreground" /> UP(W)</div>
-            <div className="flex items-center gap-1"><ShieldCheck className="w-2.5 h-2.5 text-foreground/70" /> Prot</div>
-         </div>
-         <div className="flex gap-4 text-[8px] font-semibold text-muted-foreground tracking-wider justify-center border-t border-border/50 pt-1 mt-1">
-            <span>Cervix: • Closed / ○ Open</span>
-            <span className="flex items-center gap-1">Firm (solid ring) / Soft (dashed ring)</span>
-         </div>
       </div>
     </div>
   );
