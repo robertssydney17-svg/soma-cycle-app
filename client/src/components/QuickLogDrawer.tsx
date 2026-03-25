@@ -298,24 +298,24 @@ export default function QuickLogDrawer() {
                     <div className="space-y-2">
                       <div className="grid grid-cols-2 gap-2">
                         <button 
-                          onClick={() => updateField('sex', formData?.sex === 'withdrawal' ? 'none' : 'withdrawal')}
-                          className={`flex flex-col items-center justify-center p-3 rounded-2xl border transition-colors gap-1
-                            ${formData?.sex === 'withdrawal' ? 'border-[#8B5A2B] bg-[#8B5A2B]/10 text-[#8B5A2B]' : 'border-border bg-card hover:border-[#8B5A2B]/50 text-foreground/60'}
-                          `}
-                        >
-                          <Heart className={`w-5 h-5 mb-1 ${formData?.sex === 'withdrawal' ? 'fill-[#8B5A2B] text-[#8B5A2B]' : ''}`} />
-                          <span className={`text-sm font-medium ${formData?.sex === 'withdrawal' ? '' : 'text-foreground'}`}>Unprotected</span>
-                          <span className="text-[10px] opacity-80">Withdrawal</span>
-                        </button>
-                        <button 
                           onClick={() => updateField('sex', formData?.sex === 'unprotected' ? 'none' : 'unprotected')}
                           className={`flex flex-col items-center justify-center p-3 rounded-2xl border transition-colors gap-1
                              ${formData?.sex === 'unprotected' ? 'border-destructive bg-destructive/10 text-destructive' : 'border-border bg-card hover:border-destructive/50 text-foreground/60'}
                           `}
                         >
-                          <Heart className={`w-5 h-5 mb-1 ${formData?.sex === 'unprotected' ? 'fill-destructive text-destructive' : ''}`} />
+                          <Heart className="w-5 h-5 mb-1 text-destructive fill-destructive" />
                           <span className={`text-sm font-medium ${formData?.sex === 'unprotected' ? '' : 'text-foreground'}`}>Unprotected</span>
                           <span className="text-[10px] opacity-80">No Withdrawal</span>
+                        </button>
+                        <button 
+                          onClick={() => updateField('sex', formData?.sex === 'withdrawal' ? 'none' : 'withdrawal')}
+                          className={`flex flex-col items-center justify-center p-3 rounded-2xl border transition-colors gap-1
+                            ${formData?.sex === 'withdrawal' ? 'border-[#8B5A2B] bg-[#8B5A2B]/10 text-[#8B5A2B]' : 'border-border bg-card hover:border-[#8B5A2B]/50 text-foreground/60'}
+                          `}
+                        >
+                          <Heart className="w-5 h-5 mb-1 text-[#8B5A2B] fill-[#8B5A2B]" />
+                          <span className={`text-sm font-medium ${formData?.sex === 'withdrawal' ? '' : 'text-foreground'}`}>Unprotected</span>
+                          <span className="text-[10px] opacity-80">Withdrawal</span>
                         </button>
                       </div>
                       <div className="grid grid-cols-2 gap-2">
@@ -325,7 +325,7 @@ export default function QuickLogDrawer() {
                              ${formData?.sex === 'protected' ? 'border-primary bg-primary/10 text-primary' : 'border-border bg-card hover:border-primary/50 text-muted-foreground'}
                           `}
                         >
-                          <ShieldCheck className="w-5 h-5 mb-1" />
+                          <ShieldCheck className={`w-5 h-5 mb-1 ${formData?.sex === 'protected' ? 'text-primary' : 'text-foreground/70'}`} />
                           <span className={`text-sm font-medium ${formData?.sex === 'protected' ? '' : 'text-foreground'}`}>Protected</span>
                           <span className="text-[10px] opacity-0">.</span>
                         </button>
@@ -335,7 +335,7 @@ export default function QuickLogDrawer() {
                              ${formData?.sex === 'other' ? 'border-accent bg-accent/10 text-accent' : 'border-border bg-card hover:border-accent/50 text-muted-foreground'}
                           `}
                         >
-                          <Sparkles className="w-5 h-5 mb-1" />
+                          <Sparkles className="w-5 h-5 mb-1 text-accent" />
                           <span className={`text-sm font-medium ${formData?.sex === 'other' ? '' : 'text-foreground'}`}>Other</span>
                           <span className="text-[10px] opacity-0">.</span>
                         </button>
