@@ -519,7 +519,7 @@ export default function QuickLogDrawer() {
                       <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-widest px-1 mb-3 mt-2">Testing</h3>
                       <div className="space-y-3">
                         <div className="bg-card rounded-3xl border border-border p-4 shadow-sm">
-                          <p className="text-sm font-medium mb-3">Ovulation Test (OPK)</p>
+                          <p className="text-sm font-medium mb-3">Ovulation Test (LH)</p>
                           <div className="flex gap-2">
                             {['Positive', 'Negative'].map(result => {
                                const val = result.toLowerCase();
@@ -538,7 +538,7 @@ export default function QuickLogDrawer() {
                         </div>
 
                         <div className="bg-card rounded-3xl border border-border p-4 shadow-sm">
-                          <p className="text-sm font-medium mb-3">Pregnancy Test</p>
+                          <p className="text-sm font-medium mb-3">Pregnancy Test (HCG)</p>
                           <div className="flex gap-2">
                             {['Positive', 'Negative'].map(result => {
                                const val = result.toLowerCase();
