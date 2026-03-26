@@ -1,6 +1,6 @@
 import { useState, useMemo } from "react";
 import { Droplet, Droplets, Heart, ChevronDown, Check, ShieldCheck, ShieldHalf, Sparkles, CopyPlus, History, Maximize2, Waves, MoreVertical, Sun } from "lucide-react";
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, ResponsiveContainer, ReferenceArea } from "recharts";
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, ResponsiveContainer, ReferenceArea, Tooltip } from "recharts";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetTrigger } from "@/components/ui/sheet";
 import { useAppStore } from "@/lib/store";
 import { format, subDays } from "date-fns";
@@ -295,11 +295,32 @@ export default function Charts() {
                 <Line 
                   type="monotone" 
                   dataKey="temp" 
+                  name="Current"
                   stroke="var(--color-foreground)" 
                   strokeWidth={2.5}
                   dot={{ r: 3, fill: 'var(--color-background)', stroke: 'var(--color-foreground)', strokeWidth: 2 }}
                   activeDot={{ r: 5, fill: 'var(--color-primary)', stroke: 'var(--color-background)', strokeWidth: 2 }}
                   connectNulls={false}
+                />
+                
+                <Tooltip 
+                  content={({ active, payload, label }) => {
+                    if (active && payload && payload.length) {
+                      return (
+                        <div className="bg-background border border-border p-2 rounded-lg shadow-md text-xs z-50">
+                          <p className="font-semibold mb-1 text-foreground/70">CD {label}</p>
+                          {payload.map((entry: any, index: number) => (
+                            <p key={index} className="font-medium flex items-center gap-1.5" style={{ color: entry.color }}>
+                              <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: entry.color }}></span>
+                              {entry.name}: {Number(entry.value).toFixed(2)}°C
+                            </p>
+                          ))}
+                        </div>
+                      );
+                    }
+                    return null;
+                  }}
+                  cursor={{ stroke: 'var(--color-border)', strokeWidth: 1, strokeDasharray: '4 4' }}
                 />
               </LineChart>
             </ResponsiveContainer>
