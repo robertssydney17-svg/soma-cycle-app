@@ -221,8 +221,8 @@ export default function Charts() {
         <div className="min-w-[800px] flex flex-col px-4 pb-4">
           
           {/* Top Signs Trackers Row */}
-          <div className="flex h-40 mb-2 shrink-0 pr-10">
-            <div className="w-14 shrink-0 flex flex-col justify-between py-2 text-[9px] text-muted-foreground font-semibold uppercase tracking-wider text-right pr-2">
+          <div className="flex h-40 mb-2 shrink-0 relative">
+            <div className="absolute left-0 w-[56px] h-full flex flex-col justify-between py-2 text-[9px] text-muted-foreground font-semibold uppercase tracking-wider text-right pr-2 z-10 bg-background/80">
               <span className="flex-1 flex items-center justify-end">Bleed</span>
               <span className="flex-1 flex items-center justify-end">Mucus</span>
               <span className="flex-1 flex items-center justify-end">Feel</span>
@@ -230,31 +230,43 @@ export default function Charts() {
               <span className="flex-1 flex items-center justify-end">Sex</span>
             </div>
             
-            <div className="flex-1 flex">
-              {mergedData.map((day) => (
-                <div key={day.cycleDay} className="flex-1 flex flex-col items-center justify-between border-r border-border/40 last:border-0 relative group py-2">
-                  {/* Background Highlights */}
-                  {day.cycleDay >= 1 && day.cycleDay <= 5 && <div className="absolute inset-0 bg-destructive/5 -z-10" />}
-                  {day.cycleDay >= 12 && day.cycleDay <= 16 && <div className="absolute inset-0 bg-primary/5 -z-10" />}
+            <div className="flex-1 relative" style={{ marginLeft: '56px', marginRight: '40px' }}>
+              {mergedData.map((day, i) => {
+                // Adjust left position to account for the points being inset slightly due to Recharts' default padding
+                // In Recharts with point scale, the points are distributed from 0 to 100% of the drawable width.
+                const leftPos = `${(i / (mergedData.length - 1)) * 100}%`;
+                return (
+                  <div 
+                    key={day.cycleDay} 
+                    className="absolute top-0 bottom-0 flex flex-col items-center justify-between group py-2"
+                    style={{ left: leftPos, transform: 'translateX(-50%)', width: '28px' }}
+                  >
+                    {/* Vertical guideline */}
+                    <div className="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-[1px] bg-border/40 -z-10" />
 
-                  {/* Signs Icons */}
-                  <div className="flex-1 flex items-center justify-center w-full min-h-[16px]" title={day.bleeding || ''}>{renderBleedingIcon(day.bleeding)}</div>
-                  <div className="flex-1 flex items-center justify-center w-full min-h-[16px]" title={day.mucus || ''}>{renderMucusIcon(day.mucus)}</div>
-                  <div className="flex-1 flex items-center justify-center w-full min-h-[16px]" title={day.sensation || ''}>{renderSensationIcon(day.sensation)}</div>
-                  <div className="flex-1 flex items-center justify-center w-full bg-muted/20 relative min-h-[16px]" title={day.cervix ? `${day.cervix.pos}, ${day.cervix.firm}, ${day.cervix.open ? 'open' : 'closed'}` : ''}>
-                     <div className="absolute top-1/2 left-0 right-0 h-[1px] bg-border/40 -translate-y-1/2" />
-                     {renderCervixIcon(day.cervix)}
+                    {/* Background Highlights */}
+                    {day.cycleDay >= 1 && day.cycleDay <= 5 && <div className="absolute inset-0 bg-destructive/5 -z-10" />}
+                    {day.cycleDay >= 12 && day.cycleDay <= 16 && <div className="absolute inset-0 bg-primary/5 -z-10" />}
+
+                    {/* Signs Icons */}
+                    <div className="flex-1 flex items-center justify-center w-full min-h-[16px]" title={day.bleeding || ''}>{renderBleedingIcon(day.bleeding)}</div>
+                    <div className="flex-1 flex items-center justify-center w-full min-h-[16px]" title={day.mucus || ''}>{renderMucusIcon(day.mucus)}</div>
+                    <div className="flex-1 flex items-center justify-center w-full min-h-[16px]" title={day.sensation || ''}>{renderSensationIcon(day.sensation)}</div>
+                    <div className="flex-1 flex items-center justify-center w-full bg-muted/20 relative min-h-[16px]" title={day.cervix ? `${day.cervix.pos}, ${day.cervix.firm}, ${day.cervix.open ? 'open' : 'closed'}` : ''}>
+                       <div className="absolute top-1/2 left-0 right-0 h-[1px] bg-border/40 -translate-y-1/2" />
+                       {renderCervixIcon(day.cervix)}
+                    </div>
+                    <div className="flex-1 flex items-center justify-center w-full min-h-[16px]" title={Array.isArray(day.sex) ? day.sex.join(', ') : day.sex || ''}>{renderSexIcon(day.sex)}</div>
                   </div>
-                  <div className="flex-1 flex items-center justify-center w-full min-h-[16px]" title={Array.isArray(day.sex) ? day.sex.join(', ') : day.sex || ''}>{renderSexIcon(day.sex)}</div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
 
           {/* Graph Area */}
           <div className="h-[350px] w-full mt-2 relative border-t border-border/50 pt-2">
              <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={mergedData} margin={{ top: 10, right: 0, left: 14, bottom: 20 }}>
+              <LineChart data={mergedData} margin={{ top: 10, right: 40, left: 56, bottom: 20 }}>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--color-border)" opacity={0.5} />
                 
                 <ReferenceArea y1={36.45} y2={36.46} fill="var(--color-primary)" fillOpacity={selectedCycles.length > 0 ? 0.1 : 0.3} />
@@ -264,6 +276,7 @@ export default function Charts() {
 
                 <XAxis 
                   dataKey="cycleDay" 
+                  scale="point"
                   axisLine={false}
                   tickLine={false}
                   tick={{ fontSize: 10, fill: 'var(--color-muted-foreground)', fontWeight: 500 }}
@@ -277,7 +290,7 @@ export default function Charts() {
                   tickLine={false}
                   tick={{ fontSize: 10, fill: 'var(--color-muted-foreground)', fontWeight: 500 }}
                   tickFormatter={(val) => val.toFixed(1)}
-                  width={35}
+                  width={40}
                 />
                 
                 {/* Previous Cycle Lines */}
