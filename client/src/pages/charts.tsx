@@ -23,7 +23,12 @@ export default function Charts() {
         baseTemp += 0.3; // Temp shift
       }
       
-      let temp = baseTemp + (Math.random() * 0.15 - 0.05);
+      let temp: number | null = baseTemp + (Math.random() * 0.15 - 0.05);
+      
+      // Realistically drop some temperature logs for previous mock cycles
+      if (cycleNum !== 3 && Math.random() > 0.85) {
+        temp = null;
+      }
       
       let bleeding = null;
       let mucus = null;
@@ -40,8 +45,9 @@ export default function Charts() {
         const dateStr = format(d, "yyyy-MM-dd");
         const log = logs[dateStr];
 
+        temp = log?.temperature ? log.temperature : null;
+
         if (log) {
-          temp = log.temperature || temp;
           if (log.bleeding !== "none") bleeding = log.bleeding.charAt(0).toUpperCase() + log.bleeding.slice(1);
           
           if (log.cervicalMucus === "eggwhite") mucus = "Egg White";
@@ -86,9 +92,9 @@ export default function Charts() {
 
       data.push({
         cycleDay: day,
-        temp: Number(temp.toFixed(2)),
+        temp: temp !== null ? Number(temp.toFixed(2)) : null,
         // @ts-ignore
-        [`tempPrev${cycleNum}`]: Number(temp.toFixed(2)), // Storing specific cycle temps
+        [`tempPrev${cycleNum}`]: temp !== null ? Number(temp.toFixed(2)) : null,
         bleeding,
         mucus,
         sensation,
@@ -295,10 +301,10 @@ export default function Charts() {
                 
                 {/* Previous Cycle Lines */}
                 {selectedCycles.includes(2) && (
-                  <Line type="monotone" dataKey="tempPrev2" stroke="var(--color-muted-foreground)" strokeWidth={1.5} strokeDasharray="4 4" dot={false} activeDot={false} connectNulls={false} opacity={0.5} />
+                  <Line type="monotone" dataKey="tempPrev2" stroke="var(--color-muted-foreground)" strokeWidth={1.5} strokeDasharray="4 4" dot={false} activeDot={false} connectNulls={true} opacity={0.5} />
                 )}
                 {selectedCycles.includes(1) && (
-                  <Line type="monotone" dataKey="tempPrev1" stroke="var(--color-accent)" strokeWidth={1.5} strokeDasharray="3 3" dot={false} activeDot={false} connectNulls={false} opacity={0.6} />
+                  <Line type="monotone" dataKey="tempPrev1" stroke="var(--color-accent)" strokeWidth={1.5} strokeDasharray="3 3" dot={false} activeDot={false} connectNulls={true} opacity={0.6} />
                 )}
 
                 {/* Current Cycle Line */}
@@ -310,7 +316,7 @@ export default function Charts() {
                   strokeWidth={2.5}
                   dot={{ r: 3, fill: 'var(--color-background)', stroke: 'var(--color-foreground)', strokeWidth: 2 }}
                   activeDot={{ r: 5, fill: 'var(--color-primary)', stroke: 'var(--color-background)', strokeWidth: 2 }}
-                  connectNulls={false}
+                  connectNulls={true}
                 />
                 
                 <Tooltip 
