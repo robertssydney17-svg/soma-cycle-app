@@ -34,7 +34,7 @@ export default function Learn() {
 
   return (
     <div className="p-6 pt-10 h-screen overflow-y-auto hide-scrollbar pb-32">
-      <h1 className="text-3xl font-serif mb-6 sticky top-0 bg-background/90 backdrop-blur-sm z-10 py-2">
+      <h1 className="text-3xl font-serif mb-6">
         Body Literacy
       </h1>
       
