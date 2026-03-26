@@ -285,7 +285,7 @@ export default function Charts() {
                 
                 <YAxis 
                   domain={['dataMin - 0.2', 'dataMax + 0.2']}
-                  orientation="right"
+                  orientation="left"
                   axisLine={false}
                   tickLine={false}
                   tick={{ fontSize: 10, fill: 'var(--color-muted-foreground)', fontWeight: 500 }}
@@ -342,7 +342,7 @@ export default function Charts() {
             <div className="absolute bottom-1 left-0 right-10 text-center text-[9px] text-muted-foreground uppercase tracking-widest font-bold">
               Cycle Day
             </div>
-            <div className="absolute top-1/2 right-0 translate-x-1/2 -rotate-90 text-[9px] text-muted-foreground uppercase tracking-widest font-bold origin-center">
+            <div className="absolute top-1/2 left-1 -rotate-90 text-[9px] text-muted-foreground uppercase tracking-widest font-bold origin-center">
               Temp (°C)
             </div>
           </div>
