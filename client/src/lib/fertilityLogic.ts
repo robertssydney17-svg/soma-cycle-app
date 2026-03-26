@@ -26,6 +26,8 @@ export interface DailyLog {
   mood: string[];
   habits: string[];
   sex: Sex;
+  ovulationTest?: "positive" | "negative" | null;
+  pregnancyTest?: "positive" | "negative" | null;
 }
 
 export type Phase = "Menstrual" | "Follicular" | "Ovulatory" | "Luteal";

@@ -516,6 +516,51 @@ export default function QuickLogDrawer() {
                   
                   <section className="space-y-4 pt-4 border-t border-border">
                     <div>
+                      <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-widest px-1 mb-3 mt-2">Testing</h3>
+                      <div className="space-y-3">
+                        <div className="bg-card rounded-3xl border border-border p-4 shadow-sm">
+                          <p className="text-sm font-medium mb-3">Ovulation Test (OPK)</p>
+                          <div className="flex gap-2">
+                            {['Positive', 'Negative'].map(result => {
+                               const val = result.toLowerCase();
+                               const isSelected = formData?.ovulationTest === val;
+                               return (
+                                 <button 
+                                   key={`opk-${result}`} 
+                                   onClick={() => updateField('ovulationTest', isSelected ? null : val)}
+                                   className={`flex-1 py-3 text-sm rounded-2xl font-medium transition-all ${isSelected ? 'bg-primary text-primary-foreground shadow-md' : 'bg-muted hover:bg-primary/20 hover:text-primary'}`}
+                                 >
+                                   {result}
+                                 </button>
+                               )
+                            })}
+                          </div>
+                        </div>
+
+                        <div className="bg-card rounded-3xl border border-border p-4 shadow-sm">
+                          <p className="text-sm font-medium mb-3">Pregnancy Test</p>
+                          <div className="flex gap-2">
+                            {['Positive', 'Negative'].map(result => {
+                               const val = result.toLowerCase();
+                               const isSelected = formData?.pregnancyTest === val;
+                               return (
+                                 <button 
+                                   key={`preg-${result}`} 
+                                   onClick={() => updateField('pregnancyTest', isSelected ? null : val)}
+                                   className={`flex-1 py-3 text-sm rounded-2xl font-medium transition-all ${isSelected ? 'bg-secondary text-secondary-foreground shadow-md' : 'bg-muted hover:bg-secondary/20 hover:text-secondary-foreground'}`}
+                                 >
+                                   {result}
+                                 </button>
+                               )
+                            })}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </section>
+
+                  <section className="space-y-4 pt-4 border-t border-border">
+                    <div>
                       <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-widest px-1 mb-3 mt-2">Mood & Energy</h3>
                   <div className="flex flex-wrap gap-2">
                     {['Happy', 'Anxious', 'Irritable', 'Calm', 'Energetic', 'Fatigued', 'Focused', 'Brain Fog'].map(m => {
