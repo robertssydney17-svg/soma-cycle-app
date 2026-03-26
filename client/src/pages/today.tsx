@@ -9,6 +9,8 @@ export default function Today() {
   const logs = useAppStore(state => state.logs);
   const setIsLogOpen = useAppStore(state => state.setIsLogOpen);
   const setSelectedLogDate = useAppStore(state => state.setSelectedLogDate);
+  const userName = useAppStore(state => state.userName);
+  const userBirthday = useAppStore(state => state.userBirthday);
   const todayStr = format(new Date(), "yyyy-MM-dd");
   
   const todayLog = logs[todayStr] || { 
@@ -18,6 +20,14 @@ export default function Today() {
     symptoms: [], 
     sex: "none" 
   };
+
+  const isBirthday = useMemo(() => {
+    if (!userBirthday) return false;
+    const today = new Date();
+    const [year, month, day] = userBirthday.split('-');
+    if (!month || !day) return false;
+    return today.getMonth() + 1 === parseInt(month) && today.getDate() === parseInt(day);
+  }, [userBirthday]);
 
   const insights = useMemo(() => {
     const logsArray = Object.values(logs);
@@ -73,6 +83,17 @@ export default function Today() {
 
   return (
     <div className="flex flex-col gap-6 p-6 pt-10 min-h-full">
+      {isBirthday && (
+        <div className="bg-primary/10 border border-primary/20 p-4 rounded-3xl text-center animate-in fade-in slide-in-from-top-4 shadow-sm relative overflow-hidden">
+          <div className="absolute top-0 right-0 w-32 h-32 bg-primary/10 rounded-full blur-2xl -translate-y-1/2 translate-x-1/2" />
+          <div className="absolute bottom-0 left-0 w-24 h-24 bg-accent/10 rounded-full blur-xl translate-y-1/2 -translate-x-1/2" />
+          <p className="text-primary font-serif text-xl font-medium relative z-10">
+            🎉 Happy Birthday {userName ? userName : 'Soma Cycler'}!
+          </p>
+          <p className="text-sm text-foreground/80 mt-1 relative z-10">We're so glad you were born!</p>
+        </div>
+      )}
+
       {/* Header Info */}
       <header className="flex flex-col items-center justify-center text-center space-y-1 mb-2 relative">
         <div className="absolute top-0 right-0 w-2 h-2 rounded-full bg-primary/20 animate-ping" />

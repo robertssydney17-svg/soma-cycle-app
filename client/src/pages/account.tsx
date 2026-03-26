@@ -8,6 +8,10 @@ export default function Account() {
   const logCount = Object.keys(logs).length;
   const theme = useAppStore(state => state.theme);
   const setTheme = useAppStore(state => state.setTheme);
+  const userName = useAppStore(state => state.userName);
+  const setUserName = useAppStore(state => state.setUserName);
+  const userBirthday = useAppStore(state => state.userBirthday);
+  const setUserBirthday = useAppStore(state => state.setUserBirthday);
 
   const handleExportData = () => {
     if (logCount === 0) {
@@ -85,14 +89,36 @@ export default function Account() {
   return (
     <div className="flex flex-col gap-6 p-6 pt-20 min-h-full">
       <header className="flex flex-col items-center justify-center text-center space-y-3 mb-4">
-        <div className="w-24 h-24 bg-primary/10 rounded-full flex items-center justify-center border-4 border-background shadow-lg mb-2">
+        <div className="w-24 h-24 bg-primary/10 rounded-full flex items-center justify-center border-4 border-background shadow-lg mb-2 overflow-hidden">
           <UserCircle className="w-12 h-12 text-primary/60" />
         </div>
-        <h1 className="text-3xl font-serif text-foreground">My Account</h1>
+        <h1 className="text-3xl font-serif text-foreground">{userName ? userName : 'My Account'}</h1>
         <p className="text-muted-foreground text-sm max-w-[250px]">
           Your data is stored securely and persists on this device.
         </p>
       </header>
+
+      <div className="bg-card rounded-3xl p-5 border border-border/60 shadow-sm space-y-4">
+        <div>
+          <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1 block">Your Name (Optional)</label>
+          <input 
+            type="text" 
+            value={userName} 
+            onChange={(e) => setUserName(e.target.value)} 
+            placeholder="What should we call you?"
+            className="w-full bg-background border border-border rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50"
+          />
+        </div>
+        <div>
+          <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1 block">Birthday (Optional)</label>
+          <input 
+            type="date" 
+            value={userBirthday} 
+            onChange={(e) => setUserBirthday(e.target.value)} 
+            className="w-full bg-background border border-border rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50"
+          />
+        </div>
+      </div>
 
       <div className="bg-card rounded-3xl p-5 border border-border/60 shadow-sm flex items-center gap-4">
         <div className="bg-primary/10 p-3 rounded-2xl text-primary">

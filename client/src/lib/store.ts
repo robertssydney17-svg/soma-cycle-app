@@ -8,6 +8,11 @@ interface AppState {
   setLog: (date: string, log: Partial<DailyLog>) => void;
   getLog: (date: string) => DailyLog;
   
+  userName: string;
+  setUserName: (name: string) => void;
+  userBirthday: string;
+  setUserBirthday: (date: string) => void;
+
   isLogOpen: boolean;
   setIsLogOpen: (isOpen: boolean) => void;
   selectedLogDate: string;
@@ -46,6 +51,11 @@ export const useAppStore = create<AppState>()(
         sex: "none" 
       },
       
+      userName: '',
+      setUserName: (name) => set({ userName: name }),
+      userBirthday: '',
+      setUserBirthday: (date) => set({ userBirthday: date }),
+
       isLogOpen: false,
       setIsLogOpen: (isOpen) => set({ isLogOpen: isOpen, focusedLogSection: isOpen ? get().focusedLogSection : 'all' }),
       selectedLogDate: format(new Date(), "yyyy-MM-dd"),
@@ -59,7 +69,7 @@ export const useAppStore = create<AppState>()(
     {
       name: 'soma-cycle-storage', // name of the item in the storage (must be unique)
       storage: createJSONStorage(() => localStorage), // (optional) by default, 'localStorage' is used
-      partialize: (state) => ({ logs: state.logs, theme: state.theme }), // Only persist logs and theme
+      partialize: (state) => ({ logs: state.logs, theme: state.theme, userName: state.userName, userBirthday: state.userBirthday }), // Only persist logs, theme, name, birthday
     }
   )
 );
