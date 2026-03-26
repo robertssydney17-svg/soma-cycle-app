@@ -12,10 +12,10 @@ export default function Charts() {
   const logs = useAppStore(state => state.logs);
   
   // Generate mock data for a 28-day cycle
-  const generateCycleData = (cycleNum = 4) => {
+  const generateCycleData = (cycleNum = 3) => {
     const data = [];
     // Slight variations based on cycle number for realistic look
-    let baseTemp = 36.30 + ((cycleNum - 4) * 0.05); 
+    let baseTemp = 36.30 + ((cycleNum - 3) * 0.05); 
     
     for (let day = 1; day <= 28; day++) {
       const ovDay = 15 + (cycleNum % 2 === 0 ? 0 : 1);
@@ -32,7 +32,7 @@ export default function Charts() {
       let sex = null;
 
       // We'll replace the current cycle with real data from store if available
-      if (cycleNum === 4) {
+      if (cycleNum === 3) {
         // Today is cycle day 7 for mockup logic
         const currentCD = 7;
         const daysAgo = 28 - day;
@@ -99,15 +99,13 @@ export default function Charts() {
     return data;
   };
 
-  const currentCycle = useMemo(() => generateCycleData(4), [logs]);
-  const cycle3 = useMemo(() => generateCycleData(3), []);
+  const currentCycle = useMemo(() => generateCycleData(3), [logs]);
   const cycle2 = useMemo(() => generateCycleData(2), []);
   const cycle1 = useMemo(() => generateCycleData(1), []);
   
   // Merge data based on selected comparison cycles
   const mergedData = currentCycle.map((day, i) => {
     const merged: any = { ...day };
-    if (selectedCycles.includes(3)) merged.tempPrev3 = cycle3[i]?.tempPrev3;
     if (selectedCycles.includes(2)) merged.tempPrev2 = cycle2[i]?.tempPrev2;
     if (selectedCycles.includes(1)) merged.tempPrev1 = cycle1[i]?.tempPrev1;
     return merged;
@@ -208,10 +206,10 @@ export default function Charts() {
           <h1 className="text-3xl font-serif flex items-center gap-3">
             Charts 
           </h1>
-          {showComparison && <p className="text-xs text-primary font-medium mt-1">Overlaying Cycle 3</p>}
+          {showComparison && <p className="text-xs text-primary font-medium mt-1">Overlaying previous cycle</p>}
         </div>
         <div className="text-right">
-          <h2 className="text-sm font-semibold text-primary uppercase tracking-widest mb-0.5">Cycle 4</h2>
+          <h2 className="text-sm font-semibold text-primary uppercase tracking-widest mb-0.5">Cycle 3</h2>
           <p className="text-xs text-muted-foreground">Mar 19 - Apr 15</p>
         </div>
       </header>
@@ -296,14 +294,11 @@ export default function Charts() {
                 />
                 
                 {/* Previous Cycle Lines */}
-                {selectedCycles.includes(3) && (
-                  <Line type="monotone" dataKey="tempPrev3" stroke="var(--color-muted-foreground)" strokeWidth={1.5} strokeDasharray="4 4" dot={false} activeDot={false} connectNulls={false} opacity={0.5} />
-                )}
                 {selectedCycles.includes(2) && (
-                  <Line type="monotone" dataKey="tempPrev2" stroke="var(--color-accent)" strokeWidth={1.5} strokeDasharray="3 3" dot={false} activeDot={false} connectNulls={false} opacity={0.6} />
+                  <Line type="monotone" dataKey="tempPrev2" stroke="var(--color-muted-foreground)" strokeWidth={1.5} strokeDasharray="4 4" dot={false} activeDot={false} connectNulls={false} opacity={0.5} />
                 )}
                 {selectedCycles.includes(1) && (
-                  <Line type="monotone" dataKey="tempPrev1" stroke="var(--color-secondary)" strokeWidth={1.5} strokeDasharray="5 5" dot={false} activeDot={false} connectNulls={false} opacity={0.6} />
+                  <Line type="monotone" dataKey="tempPrev1" stroke="var(--color-accent)" strokeWidth={1.5} strokeDasharray="3 3" dot={false} activeDot={false} connectNulls={false} opacity={0.6} />
                 )}
 
                 {/* Current Cycle Line */}
@@ -414,9 +409,8 @@ export default function Charts() {
         
         <div className="space-y-3">
           {[
-            { id: 3, len: 29, pLen: 5, ov: 15, dates: "Feb 18 - Mar 18", checked: selectedCycles.includes(3) },
-            { id: 2, len: 28, pLen: 4, ov: 14, dates: "Jan 21 - Feb 17", checked: selectedCycles.includes(2) },
-            { id: 1, len: 31, pLen: 6, ov: 16, dates: "Dec 21 - Jan 20", checked: selectedCycles.includes(1) }
+            { id: 2, len: 29, pLen: 5, ov: 15, dates: "Feb 18 - Mar 18", checked: selectedCycles.includes(2) },
+            { id: 1, len: 28, pLen: 4, ov: 14, dates: "Jan 21 - Feb 17", checked: selectedCycles.includes(1) }
           ].map(cycle => (
             <div key={cycle.id} className={`bg-card p-4 rounded-3xl border shadow-sm flex items-center justify-between cursor-pointer transition-all ${cycle.checked ? 'border-primary ring-1 ring-primary/20' : 'border-border hover:border-primary/50'}`} onClick={() => toggleCycle(cycle.id)}>
               <div className="flex items-center gap-4">
