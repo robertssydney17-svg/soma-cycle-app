@@ -16,7 +16,7 @@ export default function Calendar() {
   // State for the Day Summary modal
   const [selectedDaySummary, setSelectedDaySummary] = useState<string | null>(null);
 
-  // Generate a few years of mock data starting from 2026
+  // Generate a few years of calendar data starting from 2026
   const allMonths = useMemo(() => {
     const monthsData = [];
     const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -54,7 +54,7 @@ export default function Calendar() {
     const dateStr = format(new Date(year, month, day), "yyyy-MM-dd");
     const log = logs[dateStr];
     
-    // Use actual logic to calculate cycle day instead of mock
+    // Use actual logic to calculate cycle day
     const cycleDayNum = calculateCycleDay(Object.values(logs), dateStr);
     const cycleDay = cycleDayNum !== null ? cycleDayNum : '--';
     
