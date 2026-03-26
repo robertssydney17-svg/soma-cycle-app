@@ -9,6 +9,79 @@ export default function Account() {
   const theme = useAppStore(state => state.theme);
   const setTheme = useAppStore(state => state.setTheme);
 
+  const handleExportData = () => {
+    if (logCount === 0) {
+      alert("No data to export yet.");
+      return;
+    }
+
+    // Define CSV headers
+    const headers = [
+      "date", 
+      "temperature", 
+      "bleeding", 
+      "cervicalMucus", 
+      "vaginalFeel", 
+      "cervixPosition", 
+      "sex", 
+      "symptoms", 
+      "mood", 
+      "habits", 
+      "notes",
+      "ovulationTest",
+      "pregnancyTest"
+    ];
+
+    // Convert logs object to array and sort by date
+    const sortedLogs = Object.values(logs).sort((a, b) => 
+      new Date(a.date).getTime() - new Date(b.date).getTime()
+    );
+
+    // Map logs to CSV rows
+    const csvRows = sortedLogs.map(log => {
+      return [
+        log.date || "",
+        log.temperature !== undefined ? log.temperature : "",
+        log.bleeding !== "none" ? log.bleeding : "",
+        log.cervicalMucus || "",
+        log.sensation || "",
+        log.cervicalPosition ? `${log.cervicalPosition.height},${log.cervicalPosition.softness},${log.cervicalPosition.openness}` : "",
+        // Handle sex which can be a string or an array
+        log.sex !== "none" ? (Array.isArray(log.sex) ? log.sex.join(", ") : log.sex) : "",
+        log.symptoms && log.symptoms.length > 0 ? log.symptoms.join(", ") : "",
+        log.mood && log.mood.length > 0 ? log.mood.join(", ") : "",
+        log.habits && log.habits.length > 0 ? log.habits.join(", ") : "",
+        //@ts-ignore - notes might not be strongly typed but we'll try to export them if they exist
+        log.notes || "",
+        log.ovulationTest || "",
+        log.pregnancyTest || ""
+      ].map(val => {
+        // Escape quotes and wrap in quotes if there are commas to avoid breaking CSV format
+        const strVal = String(val);
+        if (strVal.includes(',') || strVal.includes('"') || strVal.includes('\n')) {
+          return `"${strVal.replace(/"/g, '""')}"`;
+        }
+        return strVal;
+      }).join(',');
+    });
+
+    // Combine headers and rows
+    const csvContent = [headers.join(','), ...csvRows].join('\n');
+
+    // Create Blob and trigger download
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    
+    link.setAttribute('href', url);
+    link.setAttribute('download', 'cycle-data-export.csv');
+    link.style.visibility = 'hidden';
+    
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
   return (
     <div className="flex flex-col gap-6 p-6 pt-20 min-h-full">
       <header className="flex flex-col items-center justify-center text-center space-y-3 mb-4">
@@ -116,7 +189,10 @@ export default function Account() {
             </SheetContent>
           </Sheet>
 
-          <button className="w-full flex items-center gap-4 p-4 hover:bg-muted/50 transition-colors text-left">
+          <button 
+            onClick={handleExportData}
+            className="w-full flex items-center gap-4 p-4 hover:bg-muted/50 transition-colors text-left"
+          >
             <Download className="w-5 h-5 text-foreground/70" />
             <span className="font-medium text-foreground">Export My Data</span>
           </button>
