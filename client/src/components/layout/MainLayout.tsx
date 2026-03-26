@@ -26,19 +26,16 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col md:max-w-md md:mx-auto relative shadow-2xl overflow-hidden md:border-x border-border">
-      {/* Top Header with Account Link */}
-      <div className="absolute top-4 left-4 z-50">
-        <Link href="/account">
-          <div className={cn(
-            "p-2 rounded-full backdrop-blur-md transition-all shadow-sm",
-            location === "/account" 
-              ? "bg-primary text-primary-foreground border border-primary/20" 
-              : "bg-card/80 text-muted-foreground border border-border/50 hover:bg-card hover:text-foreground"
-          )}>
-            <UserCircle className="w-6 h-6" />
-          </div>
-        </Link>
-      </div>
+      {/* Top Header with Account Link - Only show on Today page */}
+      {location === "/" && (
+        <div className="absolute top-4 left-4 z-50">
+          <Link href="/account">
+            <div className="p-2 rounded-full backdrop-blur-md transition-all shadow-sm bg-card/80 text-muted-foreground border border-border/50 hover:bg-card hover:text-foreground">
+              <UserCircle className="w-6 h-6" />
+            </div>
+          </Link>
+        </div>
+      )}
 
       <main className="flex-1 overflow-y-auto pb-24 hide-scrollbar">
         {children}
