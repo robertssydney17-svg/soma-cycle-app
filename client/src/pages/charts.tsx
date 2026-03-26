@@ -3,7 +3,7 @@ import { Droplet, Droplets, Heart, ChevronDown, Check, ShieldCheck, ShieldHalf, 
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, ResponsiveContainer, ReferenceArea, Tooltip } from "recharts";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetTrigger } from "@/components/ui/sheet";
 import { useAppStore } from "@/lib/store";
-import { format, subDays } from "date-fns";
+import { format, subDays, differenceInDays, parseISO, addDays } from "date-fns";
 
 export default function Charts() {
   const [showComparison, setShowComparison] = useState(false);
@@ -11,111 +11,140 @@ export default function Charts() {
   const [isOverlayMenuOpen, setIsOverlayMenuOpen] = useState(false);
   const logs = useAppStore(state => state.logs);
   
-  // Generate mock data for a 28-day cycle
-  const generateCycleData = (cycleNum = 3) => {
+  const cycles = useMemo(() => {
+    const logsArr = Object.values(logs).sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+    if (logsArr.length === 0) return [];
+
+    const extracted: any[] = [];
+    let currentCycle: any = null;
+    let cycleCount = 0;
+
+    logsArr.forEach((log) => {
+      const isBleeding = log.bleeding === 'light' || log.bleeding === 'medium' || log.bleeding === 'heavy';
+      
+      let startNewCycle = false;
+      if (!currentCycle) {
+        startNewCycle = true;
+      } else if (isBleeding) {
+        const daysSinceStart = differenceInDays(parseISO(log.date), parseISO(currentCycle.startDate));
+        if (daysSinceStart >= 10) {
+          startNewCycle = true;
+        }
+      }
+
+      if (startNewCycle) {
+        cycleCount++;
+        if (currentCycle) {
+          currentCycle.endDate = format(addDays(parseISO(log.date), -1), 'yyyy-MM-dd');
+          currentCycle.length = differenceInDays(parseISO(currentCycle.endDate), parseISO(currentCycle.startDate)) + 1;
+          extracted.push(currentCycle);
+        }
+
+        currentCycle = {
+          id: cycleCount,
+          startDate: log.date,
+          endDate: null,
+          length: 0,
+          periodLength: 0,
+          ovulationDay: null,
+          logs: {}
+        };
+      }
+
+      if (currentCycle) {
+        const dayNum = differenceInDays(parseISO(log.date), parseISO(currentCycle.startDate)) + 1;
+        currentCycle.logs[dayNum] = log;
+        
+        if (isBleeding && dayNum === currentCycle.periodLength + 1) {
+          currentCycle.periodLength++;
+        }
+        
+        if (log.cervicalMucus === 'eggwhite' || log.cervicalMucus === 'wet') {
+          currentCycle.ovulationDay = dayNum;
+        }
+      }
+    });
+
+    if (currentCycle) {
+      const today = new Date();
+      currentCycle.length = Math.max(differenceInDays(today, parseISO(currentCycle.startDate)) + 1, Object.keys(currentCycle.logs).length);
+      extracted.push(currentCycle);
+    }
+
+    return extracted;
+  }, [logs]);
+
+  const currentCycleData = cycles.length > 0 
+    ? cycles[cycles.length - 1] 
+    : { id: 1, startDate: format(new Date(), 'yyyy-MM-dd'), endDate: null, length: 28, logs: {} };
+
+  const prevCycles = cycles.length > 0 ? cycles.slice(0, -1).reverse() : [];
+
+  const mergedData = useMemo(() => {
+    const maxDay = Math.max(28, currentCycleData.length);
     const data = [];
-    // Slight variations based on cycle number for realistic look
-    let baseTemp = 36.30 + ((cycleNum - 3) * 0.05); 
-    
-    for (let day = 1; day <= 28; day++) {
-      const ovDay = 15 + (cycleNum % 2 === 0 ? 0 : 1);
-      if (day === ovDay) {
-        baseTemp += 0.3; // Temp shift
-      }
+
+    for (let day = 1; day <= maxDay; day++) {
+      const log = currentCycleData.logs[day];
       
-      let temp: number | null = baseTemp + (Math.random() * 0.15 - 0.05);
-      
-      // Realistically drop some temperature logs for previous mock cycles
-      if (cycleNum !== 3 && Math.random() > 0.85) {
-        temp = null;
-      }
-      
+      let temp = log?.temperature || null;
       let bleeding = null;
       let mucus = null;
       let sensation = null;
       let cervix = null;
       let sex = null;
 
-      // We'll replace the current cycle with real data from store if available
-      if (cycleNum === 3) {
-        // Today is cycle day 7 for mockup logic
-        const currentCD = 7;
-        const daysAgo = 28 - day;
-        const d = subDays(new Date(), daysAgo - (28 - currentCD)); // Align currentCD to today
-        const dateStr = format(d, "yyyy-MM-dd");
-        const log = logs[dateStr];
+      if (log) {
+        if (log.bleeding && log.bleeding !== "none") bleeding = log.bleeding.charAt(0).toUpperCase() + log.bleeding.slice(1);
+        
+        if (log.cervicalMucus === "eggwhite") mucus = "Egg White";
+        else if (log.cervicalMucus) mucus = log.cervicalMucus.charAt(0).toUpperCase() + log.cervicalMucus.slice(1);
+        
+        if (log.sensation) sensation = log.sensation.charAt(0).toUpperCase() + log.sensation.slice(1);
 
-        temp = log?.temperature ? log.temperature : null;
-
-        if (log) {
-          if (log.bleeding !== "none") bleeding = log.bleeding.charAt(0).toUpperCase() + log.bleeding.slice(1);
-          
-          if (log.cervicalMucus === "eggwhite") mucus = "Egg White";
-          else if (log.cervicalMucus) mucus = log.cervicalMucus.charAt(0).toUpperCase() + log.cervicalMucus.slice(1);
-          
-          // @ts-ignore
-          if (log.sensation) sensation = log.sensation.charAt(0).toUpperCase() + log.sensation.slice(1);
-
-          if (log.cervicalPosition) {
-            cervix = {
-              pos: log.cervicalPosition.height,
-              firm: log.cervicalPosition.softness,
-              open: log.cervicalPosition.openness === 'open'
-            };
-          }
-
-          // @ts-ignore
-          if (log.sex && log.sex !== "none") {
-            const sexArray = Array.isArray(log.sex) ? log.sex : [log.sex];
-            sex = sexArray.map(s => {
-              if (s === "unprotected") return "Unprotected-NoWithdrawal";
-              if (s === "withdrawal") return "Unprotected-Withdrawal";
-              if (s === "protected") return "Protected";
-              return "Other";
-            });
-          }
+        if (log.cervicalPosition) {
+          cervix = {
+            pos: log.cervicalPosition.height,
+            firm: log.cervicalPosition.softness,
+            open: log.cervicalPosition.openness === 'open'
+          };
         }
 
-        if (day > currentCD && !log) {
-          data.push({
-            cycleDay: day,
-            temp: null,
-            bleeding: null,
-            mucus: null,
-            sensation: null,
-            cervix: null,
-            sex: null,
+        if (log.sex && log.sex !== "none") {
+          const sexArray = Array.isArray(log.sex) ? log.sex : [log.sex];
+          sex = sexArray.map((s: string) => {
+            if (s === "unprotected") return "Unprotected-NoWithdrawal";
+            if (s === "withdrawal") return "Unprotected-Withdrawal";
+            if (s === "protected") return "Protected";
+            return "Other";
           });
-          continue;
         }
       }
 
-      data.push({
+      const dayData: any = {
         cycleDay: day,
         temp: temp !== null ? Number(temp.toFixed(2)) : null,
-        // @ts-ignore
-        [`tempPrev${cycleNum}`]: temp !== null ? Number(temp.toFixed(2)) : null,
         bleeding,
         mucus,
         sensation,
         cervix,
         sex,
+      };
+
+      selectedCycles.forEach(cycleId => {
+        const prevCycle = prevCycles.find(c => c.id === cycleId);
+        if (prevCycle) {
+          const prevLog = prevCycle.logs[day];
+          dayData[`tempPrev${cycleId}`] = prevLog?.temperature ? Number(prevLog.temperature.toFixed(2)) : null;
+        }
       });
+
+      data.push(dayData);
     }
     return data;
-  };
+  }, [currentCycleData, prevCycles, selectedCycles]);
 
-  const currentCycle = useMemo(() => generateCycleData(3), [logs]);
-  const cycle2 = useMemo(() => generateCycleData(2), []);
-  const cycle1 = useMemo(() => generateCycleData(1), []);
-  
-  // Merge data based on selected comparison cycles
-  const mergedData = currentCycle.map((day, i) => {
-    const merged: any = { ...day };
-    if (selectedCycles.includes(2)) merged.tempPrev2 = cycle2[i]?.tempPrev2;
-    if (selectedCycles.includes(1)) merged.tempPrev1 = cycle1[i]?.tempPrev1;
-    return merged;
-  });
+  const prevCycleColors = ['var(--color-muted-foreground)', 'var(--color-accent)', 'var(--color-destructive)', 'var(--color-primary)', 'var(--color-secondary)'];
 
   const renderBleedingIcon = (type: string | null) => {
     switch(type) {
@@ -215,8 +244,10 @@ export default function Charts() {
           {showComparison && <p className="text-xs text-primary font-medium mt-1">Overlaying previous cycle</p>}
         </div>
         <div className="text-right">
-          <h2 className="text-sm font-semibold text-primary uppercase tracking-widest mb-0.5">Cycle 3</h2>
-          <p className="text-xs text-muted-foreground">Mar 19 - Apr 15</p>
+          <h2 className="text-sm font-semibold text-primary uppercase tracking-widest mb-0.5">Cycle {currentCycleData.id}</h2>
+          <p className="text-xs text-muted-foreground">
+            {format(parseISO(currentCycleData.startDate), 'MMM d')} - {currentCycleData.endDate ? format(parseISO(currentCycleData.endDate), 'MMM d') : 'Present'}
+          </p>
         </div>
       </header>
 
@@ -300,12 +331,20 @@ export default function Charts() {
                 />
                 
                 {/* Previous Cycle Lines */}
-                {selectedCycles.includes(2) && (
-                  <Line type="monotone" dataKey="tempPrev2" stroke="var(--color-muted-foreground)" strokeWidth={1.5} strokeDasharray="4 4" dot={false} activeDot={false} connectNulls={true} opacity={0.5} />
-                )}
-                {selectedCycles.includes(1) && (
-                  <Line type="monotone" dataKey="tempPrev1" stroke="var(--color-accent)" strokeWidth={1.5} strokeDasharray="3 3" dot={false} activeDot={false} connectNulls={true} opacity={0.6} />
-                )}
+                {selectedCycles.map((cycleId, idx) => (
+                  <Line 
+                    key={cycleId}
+                    type="monotone" 
+                    dataKey={`tempPrev${cycleId}`} 
+                    stroke={prevCycleColors[idx % prevCycleColors.length]} 
+                    strokeWidth={1.5} 
+                    strokeDasharray="4 4" 
+                    dot={false} 
+                    activeDot={false} 
+                    connectNulls={true} 
+                    opacity={0.6} 
+                  />
+                ))}
 
                 {/* Current Cycle Line */}
                 <Line 
@@ -410,34 +449,44 @@ export default function Charts() {
       <div className="px-4 py-6 space-y-4">
         <h3 className="text-sm font-serif text-muted-foreground uppercase tracking-widest flex justify-between items-center">
           Compare Previous Cycles
-          <span className="text-xs font-sans normal-case text-muted-foreground/60">{selectedCycles.length} overlaying</span>
+          {prevCycles.length > 0 && <span className="text-xs font-sans normal-case text-muted-foreground/60">{selectedCycles.length} overlaying</span>}
         </h3>
         
         <div className="space-y-3">
-          {[
-            { id: 2, len: 29, pLen: 5, ov: 15, dates: "Feb 18 - Mar 18", checked: selectedCycles.includes(2) },
-            { id: 1, len: 28, pLen: 4, ov: 14, dates: "Jan 21 - Feb 17", checked: selectedCycles.includes(1) }
-          ].map(cycle => (
-            <div key={cycle.id} className={`bg-card p-4 rounded-3xl border shadow-sm flex items-center justify-between cursor-pointer transition-all ${cycle.checked ? 'border-primary ring-1 ring-primary/20' : 'border-border hover:border-primary/50'}`} onClick={() => toggleCycle(cycle.id)}>
-              <div className="flex items-center gap-4">
-                <div className={`w-12 h-12 rounded-2xl flex flex-col items-center justify-center ${cycle.checked ? 'bg-primary/10 text-primary' : 'bg-muted text-muted-foreground'}`}>
-                  <span className="text-[10px] font-bold uppercase">Cyc</span>
-                  <span className="text-xl font-serif leading-none">{cycle.id}</span>
-                </div>
-                <div>
-                  <p className="font-medium text-sm">{cycle.dates}</p>
-                  <p className="text-xs text-muted-foreground mt-0.5">
-                    {cycle.len} days • Ov: CD{cycle.ov} • Period: {cycle.pLen}d
-                  </p>
-                </div>
-              </div>
-              <div className="flex flex-col items-end gap-2">
-                <div className={`w-5 h-5 rounded-full border flex items-center justify-center ${cycle.checked ? 'bg-primary border-primary text-primary-foreground' : 'border-border bg-transparent'}`}>
-                  {cycle.checked && <Check className="w-3 h-3" />}
-                </div>
-              </div>
+          {prevCycles.length === 0 ? (
+            <div className="text-center p-8 bg-muted/30 rounded-3xl border border-border/50">
+              <History className="w-8 h-8 text-muted-foreground/50 mx-auto mb-3" />
+              <p className="text-sm font-medium text-foreground/80">No Previous Cycles</p>
+              <p className="text-xs text-muted-foreground mt-1">Your past cycles will appear here as you log more data.</p>
             </div>
-          ))}
+          ) : (
+            prevCycles.map(cycle => {
+              const isChecked = selectedCycles.includes(cycle.id);
+              return (
+                <div key={cycle.id} className={`bg-card p-4 rounded-3xl border shadow-sm flex items-center justify-between cursor-pointer transition-all ${isChecked ? 'border-primary ring-1 ring-primary/20' : 'border-border hover:border-primary/50'}`} onClick={() => toggleCycle(cycle.id)}>
+                  <div className="flex items-center gap-4">
+                    <div className={`w-12 h-12 rounded-2xl flex flex-col items-center justify-center ${isChecked ? 'bg-primary/10 text-primary' : 'bg-muted text-muted-foreground'}`}>
+                      <span className="text-[10px] font-bold uppercase">Cyc</span>
+                      <span className="text-xl font-serif leading-none">{cycle.id}</span>
+                    </div>
+                    <div>
+                      <p className="font-medium text-sm">
+                        {format(parseISO(cycle.startDate), 'MMM d')} - {cycle.endDate ? format(parseISO(cycle.endDate), 'MMM d') : ''}
+                      </p>
+                      <p className="text-xs text-muted-foreground mt-0.5">
+                        {cycle.length} days {cycle.ovulationDay ? `• Ov: CD${cycle.ovulationDay}` : ''} • Period: {cycle.periodLength}d
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex flex-col items-end gap-2">
+                    <div className={`w-5 h-5 rounded-full border flex items-center justify-center ${isChecked ? 'bg-primary border-primary text-primary-foreground' : 'border-border bg-transparent'}`}>
+                      {isChecked && <Check className="w-3 h-3" />}
+                    </div>
+                  </div>
+                </div>
+              );
+            })
+          )}
         </div>
       </div>
     </div>
