@@ -33,9 +33,10 @@ export default function Charts() {
 
       // We'll replace the current cycle with real data from store if available
       if (cycleNum === 4) {
-        // Today is cycle day 15 for mockup logic
+        // Today is cycle day 7 for mockup logic
+        const currentCD = 7;
         const daysAgo = 28 - day;
-        const d = subDays(new Date(), daysAgo - (28 - 15)); // Align CD 15 to today
+        const d = subDays(new Date(), daysAgo - (28 - currentCD)); // Align currentCD to today
         const dateStr = format(d, "yyyy-MM-dd");
         const log = logs[dateStr];
 
@@ -69,7 +70,7 @@ export default function Charts() {
           }
         }
 
-        if (day > 15 && !log) {
+        if (day > currentCD && !log) {
           data.push({
             cycleDay: day,
             temp: null,
