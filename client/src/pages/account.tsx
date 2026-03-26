@@ -37,7 +37,9 @@ export default function Account() {
           <div className="w-full flex items-center justify-between p-4 hover:bg-muted/50 transition-colors">
             <div className="flex items-center gap-4">
               <Moon className="w-5 h-5 text-foreground/70" />
-              <span className="font-medium text-foreground">Dark Mode</span>
+              <span className="font-medium text-foreground">
+                {theme === 'dark' ? 'Dark Mode' : 'Light Mode'}
+              </span>
             </div>
             <Switch 
               checked={theme === 'dark'} 
