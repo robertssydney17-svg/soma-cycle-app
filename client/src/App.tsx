@@ -12,6 +12,7 @@ import Learn from "@/pages/learn";
 import Account from "@/pages/account";
 import { useEffect } from "react";
 import { useAppStore } from "./lib/store";
+import { SplashScreen } from "@/components/SplashScreen";
 
 function Router() {
   return (
@@ -42,6 +43,7 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
+        <SplashScreen />
         <Toaster />
         <Router />
       </TooltipProvider>
