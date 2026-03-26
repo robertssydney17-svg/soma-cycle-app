@@ -66,33 +66,33 @@
 }
 
 .dark {
-  --background: 345 20% 16%; /* Dark Rose */
-  --foreground: 38 43% 96%; /* Cream */
+  --background: 112 18% 30%; /* Earthy Green Base */
+  --foreground: 38 43% 96%; /* Cream/Beige text */
   
-  --card: 345 18% 22%;
+  --card: 112 18% 25%; /* Darker green for cards */
   --card-foreground: 38 43% 96%;
   
-  --popover: 345 18% 22%;
+  --popover: 112 18% 25%;
   --popover-foreground: 38 43% 96%;
   
-  --primary: 112 18% 48%; /* Earthy Green (Lighter for dark mode) */
-  --primary-foreground: 0 0% 100%;
+  --primary: 38 43% 96%; /* Cream/Beige as primary pop */
+  --primary-foreground: 112 18% 30%;
   
-  --secondary: 28 25% 45%; /* Light Brown muted */
+  --secondary: 351 28% 65%; /* Dusty Rose */
   --secondary-foreground: 38 43% 96%;
   
-  --muted: 345 15% 26%;
-  --muted-foreground: 35 15% 75%;
+  --muted: 112 15% 22%;
+  --muted-foreground: 38 30% 75%;
   
-  --accent: 112 15% 35%; /* Green accent */
+  --accent: 351 28% 65%; /* Dusty Rose accent */
   --accent-foreground: 38 43% 96%;
   
-  --destructive: 0 62% 30%;
+  --destructive: 0 62% 60%;
   --destructive-foreground: 38 43% 96%;
   
-  --border: 345 15% 28%;
-  --input: 345 15% 28%;
-  --ring: 112 18% 48%;
+  --border: 112 15% 40%;
+  --input: 112 15% 40%;
+  --ring: 38 43% 96%;
 }
 
 @layer base {

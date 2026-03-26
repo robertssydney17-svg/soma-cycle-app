@@ -10,6 +10,8 @@ import Calendar from "@/pages/calendar";
 import Charts from "@/pages/charts";
 import Learn from "@/pages/learn";
 import Account from "@/pages/account";
+import { useEffect } from "react";
+import { useAppStore } from "./lib/store";
 
 function Router() {
   return (
@@ -27,6 +29,16 @@ function Router() {
 }
 
 function App() {
+  const theme = useAppStore(state => state.theme);
+
+  useEffect(() => {
+    if (theme === 'dark') {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+  }, [theme]);
+
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>

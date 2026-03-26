@@ -14,6 +14,9 @@ interface AppState {
   setSelectedLogDate: (date: string) => void;
   focusedLogSection: 'all' | 'bleeding' | 'temp' | 'mucus' | 'feel' | 'cervix';
   setFocusedLogSection: (section: 'all' | 'bleeding' | 'temp' | 'mucus' | 'feel' | 'cervix') => void;
+
+  theme: 'light' | 'dark';
+  setTheme: (theme: 'light' | 'dark') => void;
 }
 
 export const useAppStore = create<AppState>()(
@@ -49,11 +52,14 @@ export const useAppStore = create<AppState>()(
       setSelectedLogDate: (date) => set({ selectedLogDate: date }),
       focusedLogSection: 'all',
       setFocusedLogSection: (section) => set({ focusedLogSection: section }),
+      
+      theme: 'light',
+      setTheme: (theme) => set({ theme }),
     }),
     {
       name: 'soma-cycle-storage', // name of the item in the storage (must be unique)
       storage: createJSONStorage(() => localStorage), // (optional) by default, 'localStorage' is used
-      partialize: (state) => ({ logs: state.logs }), // Only persist the logs
+      partialize: (state) => ({ logs: state.logs, theme: state.theme }), // Only persist logs and theme
     }
   )
 );

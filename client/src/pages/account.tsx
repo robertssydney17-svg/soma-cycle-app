@@ -1,9 +1,12 @@
-import { UserCircle, Settings, Download, Trash2, Shield, Heart } from "lucide-react";
+import { UserCircle, Settings, Download, Trash2, Shield, Heart, Moon } from "lucide-react";
 import { useAppStore } from "@/lib/store";
+import { Switch } from "@/components/ui/switch";
 
 export default function Account() {
   const logs = useAppStore(state => state.logs);
   const logCount = Object.keys(logs).length;
+  const theme = useAppStore(state => state.theme);
+  const setTheme = useAppStore(state => state.setTheme);
 
   return (
     <div className="flex flex-col gap-6 p-6 pt-20 min-h-full">
@@ -31,10 +34,16 @@ export default function Account() {
         <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-widest px-2 mb-3">Settings & Data</h3>
         
         <div className="bg-card rounded-3xl border border-border/60 shadow-sm overflow-hidden divide-y divide-border/50">
-          <button className="w-full flex items-center gap-4 p-4 hover:bg-muted/50 transition-colors text-left">
-            <Settings className="w-5 h-5 text-foreground/70" />
-            <span className="font-medium text-foreground">App Preferences</span>
-          </button>
+          <div className="w-full flex items-center justify-between p-4 hover:bg-muted/50 transition-colors">
+            <div className="flex items-center gap-4">
+              <Moon className="w-5 h-5 text-foreground/70" />
+              <span className="font-medium text-foreground">Dark Mode</span>
+            </div>
+            <Switch 
+              checked={theme === 'dark'} 
+              onCheckedChange={(checked) => setTheme(checked ? 'dark' : 'light')} 
+            />
+          </div>
           
           <button className="w-full flex items-center gap-4 p-4 hover:bg-muted/50 transition-colors text-left">
             <Shield className="w-5 h-5 text-foreground/70" />
