@@ -221,8 +221,8 @@ export default function Charts() {
         <div className="min-w-[800px] flex flex-col px-4 pb-4">
           
           {/* Top Signs Trackers Row */}
-          <div className="flex h-40 mb-2 shrink-0 relative">
-            <div className="absolute left-0 w-[50px] h-full flex flex-col justify-between py-2 text-[9px] text-muted-foreground font-semibold uppercase tracking-wider text-right pr-2 z-10 bg-background/90 backdrop-blur-sm">
+          <div className="flex h-40 shrink-0 relative">
+            <div className="absolute left-0 w-[40px] h-full flex flex-col justify-between py-2 text-[9px] text-muted-foreground font-semibold uppercase tracking-wider text-right pr-2 z-10 bg-background/90 backdrop-blur-sm">
               <span className="flex-1 flex items-center justify-end">Bleed</span>
               <span className="flex-1 flex items-center justify-end">Mucus</span>
               <span className="flex-1 flex items-center justify-end">Feel</span>
@@ -230,7 +230,7 @@ export default function Charts() {
               <span className="flex-1 flex items-center justify-end">Sex</span>
             </div>
             
-            <div className="flex-1 relative" style={{ marginLeft: '160px', marginRight: '65px' }}>
+            <div className="flex-1 relative" style={{ marginLeft: '50px', marginRight: '30px' }}>
               {mergedData.map((day, i) => {
                 // Adjust left position to account for the points being inset slightly due to Recharts' default padding
                 // In Recharts with point scale, the points are distributed from 0 to 100% of the drawable width.
@@ -266,7 +266,7 @@ export default function Charts() {
           {/* Graph Area */}
           <div className="h-[350px] w-full mt-2 relative border-t border-border/50 pt-2">
              <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={mergedData} margin={{ top: 10, right: 20, left: 10, bottom: 20 }}>
+              <LineChart data={mergedData} margin={{ top: 10, right: 20, left: 0, bottom: 20 }}>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--color-border)" opacity={0.5} />
                 
                 <ReferenceArea y1={36.45} y2={36.46} fill="var(--color-primary)" fillOpacity={selectedCycles.length > 0 ? 0.1 : 0.3} />
@@ -281,7 +281,7 @@ export default function Charts() {
                   tickLine={false}
                   tick={{ fontSize: 10, fill: 'var(--color-muted-foreground)', fontWeight: 500 }}
                   tickMargin={10}
-                  padding={{ left: 110, right: 45 }}
+                  padding={{ left: 10, right: 10 }}
                 />
                 
                 <YAxis 
@@ -292,6 +292,7 @@ export default function Charts() {
                   tick={{ fontSize: 10, fill: 'var(--color-muted-foreground)', fontWeight: 500 }}
                   tickFormatter={(val) => val.toFixed(1)}
                   width={40}
+                  tickMargin={5}
                 />
                 
                 {/* Previous Cycle Lines */}
