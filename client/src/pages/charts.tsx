@@ -289,7 +289,7 @@ export default function Charts() {
                 />
                 
                 <YAxis 
-                  domain={['dataMin - 0.2', 'dataMax + 0.2']}
+                  domain={[35.8, 37.4]}
                   orientation="left"
                   axisLine={false}
                   tickLine={false}
