@@ -1,6 +1,7 @@
 import { UserCircle, Settings, Download, Trash2, Shield, Heart, Moon } from "lucide-react";
 import { useAppStore } from "@/lib/store";
 import { Switch } from "@/components/ui/switch";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 
 export default function Account() {
   const logs = useAppStore(state => state.logs);
@@ -47,10 +48,73 @@ export default function Account() {
             />
           </div>
           
-          <button className="w-full flex items-center gap-4 p-4 hover:bg-muted/50 transition-colors text-left">
-            <Shield className="w-5 h-5 text-foreground/70" />
-            <span className="font-medium text-foreground">Privacy & Security</span>
-          </button>
+          <Sheet>
+            <SheetTrigger asChild>
+              <button className="w-full flex items-center gap-4 p-4 hover:bg-muted/50 transition-colors text-left">
+                <Shield className="w-5 h-5 text-foreground/70" />
+                <span className="font-medium text-foreground">Privacy & Security</span>
+              </button>
+            </SheetTrigger>
+            <SheetContent side="bottom" className="h-[85vh] rounded-t-[2rem] p-0 flex flex-col">
+              <div className="mx-auto w-12 h-1.5 bg-muted rounded-full mt-4 mb-2 shrink-0" />
+              <SheetHeader className="px-6 pb-4 border-b text-left shrink-0">
+                <SheetTitle className="font-serif text-2xl">Privacy Policy</SheetTitle>
+                <p className="text-xs text-muted-foreground">Last updated: March 25, 2026</p>
+              </SheetHeader>
+              <div className="p-6 overflow-y-auto pb-12 space-y-6 text-sm text-foreground/80">
+                <p>
+                  This app is designed to support personal cycle tracking and body awareness. Your privacy is important.
+                </p>
+
+                <div className="space-y-2">
+                  <h4 className="font-semibold text-foreground text-base">1. Information We Collect</h4>
+                  <p>This app allows you to log personal information such as cycle data, temperature, cervical mucus, symptoms, and related notes.</p>
+                  <p>At this time, all data you enter is stored locally on your device using your browser’s local storage. The app does not collect or store your personal data on external servers.</p>
+                </div>
+
+                <div className="space-y-2">
+                  <h4 className="font-semibold text-foreground text-base">2. How Your Information Is Used</h4>
+                  <p>Your data is used solely to display your logs, charts, and cycle insights within the app.</p>
+                  <p>No data is transmitted, shared, or sold to any third parties.</p>
+                </div>
+
+                <div className="space-y-2">
+                  <h4 className="font-semibold text-foreground text-base">3. Data Storage and Security</h4>
+                  <p>All data is stored locally on your device. This means:</p>
+                  <ul className="list-disc pl-5 space-y-1">
+                    <li>Your data remains private to you</li>
+                    <li>If you clear your browser data, your logs may be deleted</li>
+                    <li>Data does not transfer between devices</li>
+                  </ul>
+                </div>
+
+                <div className="space-y-2">
+                  <h4 className="font-semibold text-foreground text-base">4. Third-Party Services</h4>
+                  <p>This app does not currently use third-party analytics, tracking tools, or advertising services.</p>
+                </div>
+
+                <div className="space-y-2">
+                  <h4 className="font-semibold text-foreground text-base">5. Future Updates</h4>
+                  <p>If this app introduces user accounts or cloud-based data storage in the future, this Privacy Policy will be updated to reflect those changes.</p>
+                </div>
+
+                <div className="space-y-2">
+                  <h4 className="font-semibold text-foreground text-base">6. Your Control Over Your Data</h4>
+                  <p>You have full control over your data. You may delete your data at any time by clearing your browser storage.</p>
+                </div>
+
+                <div className="space-y-2">
+                  <h4 className="font-semibold text-foreground text-base">7. Disclaimer</h4>
+                  <p>This app is intended for educational and personal awareness purposes only. It is not a medical device and does not provide medical advice, diagnosis, or treatment.</p>
+                </div>
+
+                <div className="space-y-2">
+                  <h4 className="font-semibold text-foreground text-base">8. Contact</h4>
+                  <p>If you have any questions about this Privacy Policy, you may contact: <em>[Contact Information]</em></p>
+                </div>
+              </div>
+            </SheetContent>
+          </Sheet>
 
           <button className="w-full flex items-center gap-4 p-4 hover:bg-muted/50 transition-colors text-left">
             <Download className="w-5 h-5 text-foreground/70" />
