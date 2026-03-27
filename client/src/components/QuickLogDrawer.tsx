@@ -546,13 +546,6 @@ export default function QuickLogDrawer() {
           )}
 
         </div>
-
-        {/* Sticky Save Button */}
-        <div className="p-4 bg-background border-t border-border absolute bottom-0 w-full shrink-0 shadow-[0_-10px_20px_rgba(0,0,0,0.05)]">
-          <Button className="w-full rounded-2xl py-6 text-lg font-medium shadow-lg hover:shadow-xl transition-shadow" onClick={handleSave}>
-            Done
-          </Button>
-        </div>
       </DrawerContent>
     </Drawer>
   );
