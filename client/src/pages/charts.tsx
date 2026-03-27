@@ -277,11 +277,11 @@ export default function Charts() {
                     style={{ left: leftPos, transform: 'translateX(-50%)', width: '28px' }}
                   >
                     {/* Vertical guideline */}
-                    <div className="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-[1px] bg-border/40 -z-10" />
+                    <div className="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-[1px] bg-foreground/10 -z-10" />
 
                     {/* Background Highlights */}
-                    {day.cycleDay >= 1 && day.cycleDay <= 5 && <div className="absolute inset-0 bg-destructive/5 -z-10" />}
-                    {day.cycleDay >= 12 && day.cycleDay <= 16 && <div className="absolute inset-0 bg-primary/5 -z-10" />}
+                    {day.cycleDay >= 1 && day.cycleDay <= 5 && <div className="absolute inset-0 bg-destructive/10 -z-10" />}
+                    {day.cycleDay >= 12 && day.cycleDay <= 16 && <div className="absolute inset-0 bg-primary/10 -z-10" />}
 
                     {/* Signs Icons */}
                     <div className="flex-1 flex items-center justify-center w-full min-h-[16px]" title={day.bleeding || ''}>{renderBleedingIcon(day.bleeding)}</div>
@@ -302,19 +302,19 @@ export default function Charts() {
           <div className="h-[350px] w-full mt-2 relative border-t border-border/50 pt-2">
              <ResponsiveContainer width="100%" height="100%">
               <LineChart data={mergedData} margin={{ top: 10, right: 20, left: 0, bottom: 20 }}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--color-border)" opacity={0.5} />
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--color-foreground)" opacity={0.15} />
                 
-                <ReferenceArea y1={36.45} y2={36.46} fill="var(--color-primary)" fillOpacity={selectedCycles.length > 0 ? 0.1 : 0.3} />
-                <ReferenceArea x1={1} x2={5} fill="var(--color-destructive)" fillOpacity={0.05} />
-                <ReferenceArea x1={12} x2={16} fill="var(--color-primary)" fillOpacity={0.05} />
-                <ReferenceArea x1={15} x2={15.1} fill="var(--color-primary)" fillOpacity={0.5} />
+                <ReferenceArea y1={36.45} y2={36.46} fill="var(--color-foreground)" fillOpacity={selectedCycles.length > 0 ? 0.05 : 0.15} />
+                <ReferenceArea x1={1} x2={5} fill="var(--color-destructive)" fillOpacity={0.15} />
+                <ReferenceArea x1={12} x2={16} fill="var(--color-primary)" fillOpacity={0.15} />
+                <ReferenceArea x1={15} x2={15.1} fill="var(--color-primary)" fillOpacity={0.6} />
 
                 <XAxis 
                   dataKey="cycleDay" 
                   scale="point"
                   axisLine={false}
                   tickLine={false}
-                  tick={{ fontSize: 10, fill: 'var(--color-muted-foreground)', fontWeight: 500 }}
+                  tick={{ fontSize: 10, fill: 'var(--color-foreground)', fontWeight: 500, opacity: 0.7 }}
                   tickMargin={10}
                   padding={{ left: 10, right: 10 }}
                 />
@@ -324,7 +324,7 @@ export default function Charts() {
                   orientation="left"
                   axisLine={false}
                   tickLine={false}
-                  tick={{ fontSize: 10, fill: 'var(--color-muted-foreground)', fontWeight: 500 }}
+                  tick={{ fontSize: 10, fill: 'var(--color-foreground)', fontWeight: 500, opacity: 0.7 }}
                   tickFormatter={(val) => val.toFixed(1)}
                   width={40}
                   tickMargin={5}
@@ -381,10 +381,10 @@ export default function Charts() {
             </ResponsiveContainer>
             
             {/* Axis Labels */}
-            <div className="absolute bottom-1 left-0 right-10 text-center text-[9px] text-muted-foreground uppercase tracking-widest font-bold">
+            <div className="absolute bottom-1 left-0 right-10 text-center text-[9px] text-foreground/70 uppercase tracking-widest font-bold">
               Cycle Day
             </div>
-            <div className="absolute top-1/2 left-1 -rotate-90 text-[9px] text-muted-foreground uppercase tracking-widest font-bold origin-center">
+            <div className="absolute top-1/2 left-1 -rotate-90 text-[9px] text-foreground/70 uppercase tracking-widest font-bold origin-center">
               Temp (°C)
             </div>
           </div>
